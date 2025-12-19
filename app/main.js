@@ -122,7 +122,7 @@ const server = net.createServer((connection) => {
       data=Myparser.push(data.toString()).vals;
       
     })
-    connection.write(MyConverter.convert(data));
+    connection.write(MyConverter._convertBulkString(data));
 
   // Handle connection
 });
