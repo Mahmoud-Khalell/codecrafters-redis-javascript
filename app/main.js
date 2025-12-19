@@ -122,9 +122,16 @@ const server = net.createServer((connection) => {
       let [parsedData,_]=Myparser.push(data.toString());
       if(parsedData!=null)
       {
-         parsedData=MyConverter._convertBulkString(parsedData[1]);
-         connection.write(parsedData);
+        if(parsedData.length===1)
+          connection.write("+PONG\r\n");
+        else{
+            parsedData=MyConverter._convertBulkString(parsedData[1]);
+            connection.write(parsedData);
+        }
+        Myparser.buffer="";
+
       }
+      
     })
 
   // Handle connection
