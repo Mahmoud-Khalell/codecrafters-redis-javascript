@@ -5,8 +5,8 @@ class parser{
     push(chunk)
     {
         this.buffer+=chunk;
-        values=[];
-        offset=0;
+        
+        let offset=0;
         return this._parseVal(0);
 
     }
@@ -24,6 +24,7 @@ class parser{
         let end=this.buffer.indexOf("\r\n",pos);
         if(end==-1)return [null,pos];
         let val=this.buffer.slice(pos+1,end);
+        val=val.to
         return [val,end+2];
     }
     _parseInteger(pos)
