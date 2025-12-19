@@ -1,5 +1,5 @@
 class parser{
-    parser(){
+    constructor(){
         this.buffer="";
     }
     push(chunk)
