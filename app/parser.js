@@ -55,7 +55,7 @@ class parser{
         let end=this.buffer.indexOf("\r\n",pos);
         if(end==-1)return [null,pos];
         let length=parseInt(this.buffer.slice(pos+1,end));
-        if(length==-1)return [nullType,end+2];
+        if(length==-1)return [null,end+2];
         if(this.buffer.length<end+2+length+2)return [null,pos];
         let val=this.buffer.slice(end+2,end+2+length);
         return [val,end+2+length+2];
