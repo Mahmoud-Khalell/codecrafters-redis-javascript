@@ -119,10 +119,13 @@ let MyConverter=new Converter();
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
-      data=Myparser.push(data.toString()).vals;
-      
+      let [parsedData,_]=Myparser.push(data.toString());
+      if(parsedData!=null)
+      {
+         parsedData=MyConverter._convertBulkString(parsedData);
+         connection.write(parsedData);
+      }
     })
-    connection.write(MyConverter._convertBulkString(data));
 
   // Handle connection
 });
