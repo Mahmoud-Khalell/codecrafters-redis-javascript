@@ -1,30 +1,131 @@
 const net = require("net");
-const parserModule = require("./parser.js");
-const parser = parserModule.parser || parserModule.default;
-const Converter = parserModule.Converter || parserModule.default;
+class parser{
+    constructor(){
+        this.buffer="";
+    }
+    push(chunk)
+    {
+        this.buffer+=chunk;
+        
+        let offset=0;
+        return this._parseVal(0);
 
-const Myparser = new parser();
-const MyConverter = new Converter();
-
-const server = net.createServer((connection) => {
-    console.log("Client connected");
-
-    connection.on("data", (chunk) => {
-        const [parsedData, _] = Myparser.push(chunk.toString());
-        if (parsedData) {
-            console.log("Parsed:", parsedData);
-
-            // Example: echo the second element if it exists
-            let response = MyConverter._convertBulkString(parsedData);
-            connection.write(response);
+    }
+    _parseVal(pos)
+    {
+        if(this.buffer.length<=pos)return [null,pos]
+        if (this.buffer[pos]==='+') return this._parseSimpleString(pos);
+        if (this.buffer[pos]===':') return this._parseInteger(pos);
+        if (this.buffer[pos]==='*') return this._parseArray(pos);
+        if (this.buffer[pos]==='$') return this._parseBulkString(pos);
+        
+    }
+    _parseSimpleString(pos)
+    {
+        let end=this.buffer.indexOf("\r\n",pos);
+        if(end==-1)return [null,pos];
+        let val=this.buffer.slice(pos+1,end);
+        val=val.to
+        return [val,end+2];
+    }
+    _parseInteger(pos)
+    {
+        let end=this.buffer.indexOf("\r\n",pos);
+        if(end==-1)return [null,pos];
+        let val=parseInt(this.buffer.slice(pos+1,end));
+        return [val,end+2];
+    }
+    _parseArray(pos)
+    {
+        let end=this.buffer.indexOf("\r\n",pos);
+        if(end==-1)return [null,pos];
+        let count=parseInt(this.buffer.slice(pos+1,end));
+        let vals=[];
+        let offset=end+2;
+        for(let i=0;i<count;i++)
+        {
+            let [val,newOffset]=this._parseVal(offset);
+            if(val==null)return [null,pos];
+            vals.push(val);
+            offset=newOffset;
         }
-    });
+        return [vals,offset];
 
-    connection.on("end", () => {
-        console.log("Client disconnected");
-    });
+    }
+    _parseBulkString(pos) 
+    {
+        let end=this.buffer.indexOf("\r\n",pos);
+        if(end==-1)return [null,pos];
+        let length=parseInt(this.buffer.slice(pos+1,end));
+        if(length==-1)return [null,end+2];
+        if(this.buffer.length<end+2+length+2)return [null,pos];
+        let val=this.buffer.slice(end+2,end+2+length);
+        return [val,end+2+length+2];
+    }
+
+
+
+}
+class Converter{
+    constructor(){}
+    _convertVal(val)
+    {
+        if(typeof val==="string")
+        {
+            if(val.includes("\n") || val.includes("\r"))
+                return this._convertBulkString(val);
+            return this._convertSimpleString(val);
+        }
+        else if(typeof val==="number")
+        {
+            return this._convertInteger(val);
+        }
+        else if(Array.isArray(val))
+            return this._convertArray(val);
+
+    }
+    _convertSimpleString(val)
+    {
+        return `+${val}\r\n`;
+    }
+    _convertBulkString(val)
+    {
+        return `$${val.length}\r\n${val}\r\n`;
+    }
+    _convertInteger(val)
+    {
+        return `:${val}\r\n`;
+    }
+    _convertArray(val)
+    {
+        let res=`*${val.length}\r\n`;
+        for(let i=0;i<val.length;i++)
+        {
+            res+=this._convertVal(val[i]);
+        }
+
+        return res;
+    }
+
+
+
+
+}
+
+// You can use print statements as follows for debugging, they'll be visible when running tests.
+console.log("Logs from your program will appear here!");
+let Myparser=new parser();
+let MyConverter=new Converter();
+const server = net.createServer((connection) => {
+    data=null;
+    connection.on("data",(data)=>{
+      data=Myparser.push(data.toString()).vals;
+      
+    })
+    connection.write(MyConverter.convert(data));
+
+  // Handle connection
 });
 
-server.listen(6379, "127.0.0.1", () => {
-    console.log("Server listening on port 6379");
-});
+
+server.listen(6379, "127.0.0.1");
