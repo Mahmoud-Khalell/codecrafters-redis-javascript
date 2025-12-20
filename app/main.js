@@ -59,7 +59,7 @@ function GetReposatory(key)
 
     let curTime=new Date().getTime();
     let expireTime=mapForTimeout[key];
-    if(curTime>expireTime)
+    if(curTime>=expireTime)
       return "$-1\r\n";
       return MyConverter._convertBulkString(val);
     
