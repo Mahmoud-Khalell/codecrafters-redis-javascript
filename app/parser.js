@@ -24,7 +24,7 @@
         let end=this.buffer.indexOf("\r\n",pos);
         if(end==-1)return [null,pos];
         let val=this.buffer.slice(pos+1,end);
-        val=val.to
+        
         return [val,end+2];
     }
     _parseInteger(pos)
@@ -66,3 +66,7 @@
 
 }
 module.exports=parser;
+
+let par=new parser();
+let [data,offset]=par.push("+PING\r\n");
+console.log(data);
