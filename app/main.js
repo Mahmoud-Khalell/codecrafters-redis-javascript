@@ -53,13 +53,13 @@ function GetReposatory(key)
       return "$-1\r\n";
     let val=mapForKey[key];
     if(mapForTimeout.has(key)===false)
-      return Myparser._parseBulkString(val);
+      return MyConverter._convertBulkString(val);
 
     let curTime=new Date().getTime();
     let expireTime=mapForTimeout[key];
     if(curTime<expireTime)
       return "$-1\r\n";
-      return Myparser._parseBulkString(val);
+      return MyConverter._convertBulkString(val);
     
 
 }
