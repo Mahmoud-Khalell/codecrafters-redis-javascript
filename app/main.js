@@ -51,9 +51,9 @@ function GetReposatory(key)
 {
     if(mapForKey.has(key)===false)
       return "$-1\r\n";
-    let val=mapForKey[key];
+    let val=mapForKey.get(key);
     console.log("Getting value for key",key,"value is",val);
-    
+
     if(mapForTimeout.has(key)===false)
       return MyConverter._convertBulkString(val);
 
