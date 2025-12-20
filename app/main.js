@@ -17,7 +17,10 @@ const server = net.createServer((connection) => {
       {
           //Ping Pong Implementation
             if(parsedData==="PING")
-                  connection.write("+PONG\r\n");
+            {
+              console.log("Ping Received");
+              connection.write("+PONG\r\n");
+            }
 
             // Get Implementation
             else if(parsedData[0]==="GET"){
