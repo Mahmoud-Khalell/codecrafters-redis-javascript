@@ -89,7 +89,7 @@ function ProcessQuery(key,connection,timeout){
       val=[key,val];
 
       val=MyConverter._convertArray(val);
-      
+      console.log("we will send ",val);
       connection.write(val);
       clearTimeout(id);
       MyListStore.off(key,q1);
