@@ -57,7 +57,7 @@ function GetReposatory(key)
 
     let curTime=new Date().getTime();
     let expireTime=mapForTimeout[key];
-    if(curTime<expireTime)
+    if(curTime>expireTime)
       return "$-1\r\n";
       return MyConverter._convertBulkString(val);
     
@@ -80,6 +80,9 @@ const server = net.createServer((connection) => {
             // Get Implementation
             else if(parsedData[0]==="GET"){
               let key=parsedData[1];
+              let val=mapForKey.get(key);
+              console.log("Value for key",key,"is",val);
+              
               connection.write(GetReposatory(key));
               
 
