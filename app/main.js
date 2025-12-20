@@ -8,10 +8,27 @@ const { start } = require("repl");
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 let mapForKey=new Map();
 let mapForTimeout=new Map();
+let mapForConsumers=new Map();
+let ConsumerAnswerMap=new Map();
 
 console.log("Logs from your program will appear here!");
 let Myparser=new parser();
 let MyConverter=new Converter();
+
+function DelayedQuery(connection,id)
+{
+  if(ConsumerAnswerMap.has(id)===false)
+  {
+    ConsumerAnswerMap.set(id,[]);
+    connection.write("$-1\r\n");
+    return;
+  }
+
+  let val=ConsumerAnswerMap.get(id);
+  val=MyConverter._convertArray(val);
+  connection.write(val);
+
+}
 
 function SetReposatory([command,key,value,ex,t])
 {
@@ -154,6 +171,23 @@ function LPOP([_,key,n])
   return MyConverter._convertArray(resArr);
 
 }
+function ProcessQuery(key)
+{
+  if(mapForConsumers.has(key)===false)
+    return;
+  let consumers=mapForConsumers.get(key);
+  let arr=mapForKey.get(key);
+  while(consumers.length>0 && arr.length>0)
+  {
+    let ConsumerId=consumers[0];
+    consumers.shift();
+    if(ConsumerAnswerMap.has(ConsumerId))
+      continue;
+    let val=arr.shift();
+    ConsumerAnswerMap.set(ConsumerId,[key,val]);
+  }
+}
+
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
@@ -199,11 +233,14 @@ const server = net.createServer((connection) => {
             {
               let res=LRange(parsedData);
               connection.write(res); 
+              processQuery(parsedData[1]);
             }
 
             else if(parsedData[0]==="LPUSH"){
               let res=LPush(parsedData);
               connection.write(res);
+              processQuery(parsedData[1]);
+
             }
             else if(parsedData[0]==="LLEN"){
               let res=LLen(parsedData[1]);
@@ -214,6 +251,25 @@ const server = net.createServer((connection) => {
               connection.write(res);
             }
 
+            else if(parsedData[0]==="BLPOP"){
+              let key=parsedData[1];
+              let id=Math.random().toString(36).substring(2,15);
+              let timeout=parseInt(parsedData[2]);
+              if(timeout===0)
+                timeout=2147483647; //max int value
+              else
+                timeout=timeout*1000;
+
+              if(mapForConsumers.has(key)===false)
+                mapForConsumers.set(key,[]);
+              let consumers=mapForConsumers.get(key);
+              consumers.push(id);
+              setTimeout((connection,id)=>{
+                DelayedQuery(connection,id);
+              },timeout);
+
+            }
+            
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
