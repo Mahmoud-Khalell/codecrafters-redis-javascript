@@ -86,6 +86,24 @@ function RPush(query)
 
 }
 
+function LPush(query)
+{
+  let key=query[1];
+  if(mapForKey.has(key)===false)
+  {
+    let arr=[];
+    mapForKey.set(key,arr);
+  }
+  let len=query.length;
+  let arr=mapForKey.get(key);
+  for(let i=2;i<len;i++)
+    arr.unshift(query[i]);
+
+   len=arr.length;
+  return `:${len}\r\n`;
+
+}
+
 function LRange([_,key,startStr,endStr])
 {
   startStr=parseInt(startStr);
@@ -145,13 +163,18 @@ const server = net.createServer((connection) => {
               connection.write(res);
 
             }
-
+            // LRANGE Implementation
             else if(parsedData[0]==="LRANGE")
             {
               let res=LRange(parsedData);
               connection.write(res); 
             }
 
+            else if(parsedData[0]==="LPUSH"){
+              let res=LPush(parsedData);
+              connection.write(res);
+            }
+            
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
