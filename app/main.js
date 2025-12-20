@@ -133,6 +133,24 @@ function LLen(key)
   return `:${len}\r\n`;
 
 }
+function LPOP([_,key,n])
+{
+  if(n===undefined)
+    n=1;
+  if(mapForKey.has(key)===false)
+    return "$-1\r\n";
+  let arr=mapForKey.get(key);
+  let len=arr.length;
+  let resArr=[];
+  if(n>len)n=len;
+  for(let i=0;i<n;i++)
+  {
+    resArr.push(arr[0]);
+    arr.shift();
+  }
+  return MyConverter._convertArray(resArr);
+
+}
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
@@ -186,6 +204,10 @@ const server = net.createServer((connection) => {
             }
             else if(parsedData[0]==="LLEN"){
               let res=LLen(parsedData[1]);
+              connection.write(res);
+            }
+            else if(parsedData[0]==="LPOP"){
+              let res=LPOP(parsedData);
               connection.write(res);
             }
 
