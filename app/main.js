@@ -3,6 +3,7 @@ const net = require("net");
 const parser = require("./parser");
 const Converter = require("./converter");
 const { time } = require("console");
+const { start } = require("repl");
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 let mapForKey=new Map();
@@ -84,6 +85,28 @@ function RPush(query)
   return `:${len}\r\n`;
 
 }
+
+function LRange([_,key,startStr,endStr])
+{
+  startStr=parseInt(startStr);
+  endStr=parseInt(endStr);
+
+  let empty_arr="*0\r\n";
+  if(mapForKey.has(key)===false)
+    return empty_arr;
+  let arr=mapForKey.get(key);
+  let len=arr.length;
+  if(startStr>=len)
+    return empty_arr;
+  if(startStr>endStr)
+    return empty_arr;
+  if(endStr>=len)
+    endStr=len-1;
+  let arr2=arr.slice(startStr,endStr+1);
+  return MyConverter._convertArray(arr2);
+
+
+}
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
@@ -122,9 +145,14 @@ const server = net.createServer((connection) => {
               
               let res=RPush(parsedData);
               connection.write(res);
-              
+
             }
 
+            else if(parsedData[0]==="LRANGE")
+            {
+              let res=LRange(parsedData);
+              connection.write(res);
+            }
 
         // ECHO Implementation
         else{

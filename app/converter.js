@@ -4,9 +4,8 @@
     {
         if(typeof val==="string")
         {
-            if(val.includes("\n") || val.includes("\r"))
                 return this._convertBulkString(val);
-            return this._convertSimpleString(val);
+            
         }
         else if(typeof val==="number")
         {
