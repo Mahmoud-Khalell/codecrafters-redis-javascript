@@ -101,7 +101,7 @@ function ProcessQuery(key,connection,timeout){
 
   }
   MyListStore.on(key,q1);
-  
+
   let id=setTimeout(q2,timeout );
 
 
@@ -176,7 +176,8 @@ const server = net.createServer((connection) => {
             else if(parsedData[0]==="BLPOP"){
               let key=parsedData[1];
               let t=parsedData[2];
-              processQuery(key,connection,t);
+              ProcessQuery(key,connection,t);
+              
               
             }
         // ECHO Implementation
