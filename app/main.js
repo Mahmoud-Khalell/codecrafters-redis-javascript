@@ -148,6 +148,9 @@ function LPOP([_,key,n])
     resArr.push(arr[0]);
     arr.shift();
   }
+  if(n==1)
+    return MyConverter._convertBulkString(resArr[0]);
+  
   return MyConverter._convertArray(resArr);
 
 }
