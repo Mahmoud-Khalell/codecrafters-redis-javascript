@@ -4,29 +4,13 @@ const parser = require("./parser");
 const Converter = require("./converter");
 const { time } = require("console");
 const { start } = require("repl");
+const ListStore=require("./ListStore.js");
+let MyListStore=new ListStore();
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 let mapForKey=new Map();
 let mapForTimeout=new Map();
-let mapForConsumers=new Map();
-let ConsumerAnswerMap=new Map();
-
-console.log("Logs from your program will appear here!");
-
-function DelayedQuery(connection,id)
-{
-  if(ConsumerAnswerMap.has(id)===false)
-  {
-    ConsumerAnswerMap.set(id,[]);
-    connection.write("$-1\r\n");
-    return;
-  }
-
-  let val=ConsumerAnswerMap.get(id);
-  val=MyConverter._convertArray(val);
-  connection.write(val);
-
-}
+let MapOfSetTime=new Map();
 
 function SetReposatory([command,key,value,ex,t])
 {
@@ -83,107 +67,56 @@ function GetReposatory(key)
     
 
 }
-function RPush(query)
-{
-  let key=query[1];
-  if(mapForKey.has(key)===false)
-  {
-    let arr=[];
-    mapForKey.set(key,arr);
-  }
-  let len=query.length;
-  let arr=mapForKey.get(key);
-  for(let i=2;i<len;i++)
-    arr.push(query[i]);
 
-   len=arr.length;
-  return `:${len}\r\n`;
+function dquery(connection,key){
 
+  let arg=query.Bind(key,connection);
+  MyListStore.off(key,arg);
+  MapOfSetTime.delete(connection);
+  connection.write("*-1\r\n");
 }
 
-function LPush(query)
+
+function query(key,connection)
 {
-  let key=query[1];
-  if(mapForKey.has(key)===false)
-  {
-    let arr=[];
-    mapForKey.set(key,arr);
-  }
-  let len=query.length;
-  let arr=mapForKey.get(key);
-  for(let i=2;i<len;i++)
-    arr.unshift(query[i]);
 
-   len=arr.length;
-  return `:${len}\r\n`;
-
-}
-
-function LRange([_,key,startStr,endStr])
-{
-  startStr=parseInt(startStr);
-  endStr=parseInt(endStr);
-  endStr++;
-    
-  let empty_arr="*0\r\n";
-  if(mapForKey.has(key)===false)
-    return empty_arr;
-  let arr=mapForKey.get(key);
-  let len=arr.length;
-  if(endStr===0)
-    endStr=len;
-
-  let arr2=arr.slice(startStr,endStr);
-  return MyConverter._convertArray(arr2);
-
-
-}
-
-function LLen(key)
-{
-  if(mapForKey.has(key)===false)
-    return ":0\r\n";
-  let arr=mapForKey.get(key);
-  let len=arr.length;
-  return `:${len}\r\n`;
-
-}
-function LPOP([_,key,n])
-{
-  if(n===undefined)
-    n=1;
-  if(mapForKey.has(key)===false)
-    return "$-1\r\n";
-  let arr=mapForKey.get(key);
-  let len=arr.length;
-  let resArr=[];
-  if(n>len)n=len;
-  for(let i=0;i<n;i++)
-  {
-    resArr.push(arr[0]);
-    arr.shift();
-  }
-  if(n==1)
-    return MyConverter._convertBulkString(resArr[0]);
-  
-  return MyConverter._convertArray(resArr);
-
-}
-function ProcessQuery(key)
-{
-  if(mapForConsumers.has(key)===false)
+  if(MyListStore.keys.has(key)===false)
     return;
-  let consumers=mapForConsumers.get(key);
-  let arr=mapForKey.get(key);
-  while(consumers.length>0 && arr.length>0)
+  let list=MyListStore.keys.get(key);
+  if(list.length===0)
+    return;
+  let val=list[0];
+  list.shift();
+  let resArr=[key,val];
+  let res=MyConverter._convertArray(resArr);
+  connection.write(res);
+  let id=MapOfSetTime.get(connection);
+  clearTimeout(id);
+}
+
+function ProcessQuery(key,connection,timeout){
+  if(MyListStore.keys.has(key))
   {
-    let ConsumerId=consumers[0];
-    consumers.shift();
-    if(ConsumerAnswerMap.has(ConsumerId))
-      continue;
-    let val=arr.shift();
-    ConsumerAnswerMap.set(ConsumerId,[key,val]);
+      let arr=MyListStore.keys.get(key);
+      if(arr != undefined && arr.length>0)
+      {
+          val=arr.shift();
+          let resArr=[key,val];
+          let res=MyConverter._convertArray(resArr);
+          connection.write(res);
+          return;
+      }
   }
+  let Qr=query.bind(null,key,connection);
+  MyListStore.on(key,Qr);
+  let Qr2=dquery.bind(null,connection,key);
+  timeout=parseInt(timeout);
+  timeout*=1000;
+  if(timeout===0)
+    timeout=500000;
+  let id=setTimeout(Qr2,timeout);
+  MapOfSetTime.set(connection,id);
+
 }
 
 const server = net.createServer((connection) => {
@@ -270,7 +203,12 @@ const server = net.createServer((connection) => {
               },timeout);
 
             }
-
+            else if(parsedData[0]==="BLPOP"){
+              let key=parsedData[1];
+              let t=parsedData[2];
+              processQuery(key,connection,t);
+              
+            }
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);

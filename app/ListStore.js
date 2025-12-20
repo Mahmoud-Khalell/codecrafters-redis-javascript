@@ -1,0 +1,94 @@
+const EventEmmiter=require("events")
+const Converter=require("./MyConverter.js");
+let MyConverter=new Converter();
+
+class LStore extends EventEmmiter{
+    constructor()
+    {
+        super();
+        this.keys=new Map();
+    }
+
+    Rpush([command,key,...values])
+    {
+        if(this.keys.has(key)===false)this.keys.set(key,[]);
+        let list=this.keys.get(key);
+        for(let val of values)
+        {
+            list.push(val);
+        }
+        this.emit(key);
+
+        return `:${list.length}\r\n`;
+    }
+    Lpush([command,key,...values])
+    {
+        if(this.keys.has(key)===false)this.keys.set(key,[]);
+        let list=this.keys.get(key);
+        for(let val of values)
+        {
+            list.unshift(val);
+        }
+        this.emit(key);
+
+        return `:${list.length}\r\n`;
+    }
+    Lrange([command,key,startStr,endStr])
+    {
+        startStr=parseInt(startStr);
+        endStr=parseInt(endStr);
+        endStr++;
+            
+        let empty_arr="*0\r\n";
+        if(this.keys.has(key)===false)
+            return empty_arr;
+        let arr=this.keys.get(key);
+        let len=arr.length;
+        if(endStr===0)
+            endStr=len;
+
+        let arr2=arr.slice(startStr,endStr);
+        return MyConverter._convertArray(arr2);
+        
+    }
+
+     LLen(key)
+    {
+        if(this.keys.has(key)===false)
+            return ":0\r\n";
+        let arr=this.keys.get(key);
+        let len=arr.length;
+        return `:${len}\r\n`;
+
+    }
+    LPop([command,key,n]) {
+                
+        if(mapForKey.has(key)===false)
+            return "$-1\r\n";
+        if(n===undefined)n=1;
+        n=parseInt(n);
+        
+        let arr=this.keys.get(key);
+        let len=arr.length;
+        let resArr=[];
+        if(n>len)n=len;
+        for(let i=0;i<n;i++)
+        {
+            resArr.push(arr[0]);
+            arr.shift();
+        }
+        if(n==1)
+            return MyConverter._convertBulkString(resArr[0]);
+        
+        return MyConverter._convertArray(resArr);
+
+    }
+    Subscripe(key,fun){
+        this.on(key,fun);
+
+    }
+
+
+
+}
+module.exports=LStore;
