@@ -15,10 +15,11 @@ const server = net.createServer((connection) => {
       let [parsedData,_]=Myparser.push(data.toString());
       if(parsedData!=null)
       {
+        console.log("Received Data:",parsedData);
+
           //Ping Pong Implementation
             if(parsedData==="PING")
             {
-              console.log("Ping Received");
               connection.write("+PONG\r\n");
             }
 
