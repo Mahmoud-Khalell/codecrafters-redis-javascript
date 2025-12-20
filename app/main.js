@@ -30,7 +30,8 @@ function SetReposatory([command,key,value,ex,t])
       // Clear previous timeout if exists
       let now=new Date().getTime();
       now+=timeout;
-      mapForTimeout[key]=now;
+      mapForTimeout.set(key,now);
+      
     
     }
     else
@@ -41,7 +42,8 @@ function SetReposatory([command,key,value,ex,t])
       // Clear previous timeout if exists
       let now=new Date().getTime();
       now+=timeout;
-      mapForTimeout[key]=now;
+      mapForTimeout.set(key,now);
+      
     }
     
   }
@@ -58,7 +60,7 @@ function GetReposatory(key)
       return MyConverter._convertBulkString(val);
 
     let curTime=new Date().getTime();
-    let expireTime=mapForTimeout[key];
+    let expireTime=mapForTimeout.get(key);
     if(curTime>=expireTime)
       return "$-1\r\n";
       return MyConverter._convertBulkString(val);
