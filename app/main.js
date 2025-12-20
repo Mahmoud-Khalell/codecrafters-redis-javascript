@@ -12,8 +12,6 @@ let mapForConsumers=new Map();
 let ConsumerAnswerMap=new Map();
 
 console.log("Logs from your program will appear here!");
-let Myparser=new parser();
-let MyConverter=new Converter();
 
 function DelayedQuery(connection,id)
 {
@@ -190,6 +188,9 @@ function ProcessQuery(key)
 
 const server = net.createServer((connection) => {
     data=null;
+    let Myparser=new parser();
+    let MyConverter=new Converter();
+
     connection.on("data",(data)=>{
       let [parsedData,_]=Myparser.push(data.toString());
       if(parsedData!=null)
@@ -269,7 +270,7 @@ const server = net.createServer((connection) => {
               },timeout);
 
             }
-            
+
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
