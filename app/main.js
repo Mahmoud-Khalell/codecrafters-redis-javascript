@@ -67,16 +67,20 @@ function GetReposatory(key)
     
 
 }
-function RPush(key ,val)
+function RPush(query)
 {
+  let key=query[1];
   if(mapForKey.has(key)===false)
   {
     let arr=[];
     mapForKey.set(key,arr);
   }
+  let len=query.length;
   let arr=mapForKey.get(key);
-  arr.push(val);
-  let len=arr.length;
+  for(let i=2;i<len;i++)
+    arr.push(query[i]);
+
+   len=arr.length;
   return `:${len}\r\n`;
 
 }
@@ -115,12 +119,12 @@ const server = net.createServer((connection) => {
 
             //push Implementation
             else if(parsedData[0]==="RPUSH"){
-              let key=parsedData[1];
-              let val=parsedData[2];
-              let res=RPush(key,val);
+              
+              let res=RPush(parsedData);
               connection.write(res);
+              
             }
-            
+
 
         // ECHO Implementation
         else{
