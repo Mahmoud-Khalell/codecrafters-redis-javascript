@@ -1,4 +1,4 @@
-export class parser{
+ class parser{
     constructor(){
         this.buffer="";
     }
@@ -65,3 +65,4 @@ export class parser{
 
 
 }
+module.exports=parser;

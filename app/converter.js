@@ -1,4 +1,4 @@
-export class Converter{
+ class Converter{
     constructor(){}
     _convertVal(val)
     {
@@ -43,3 +43,4 @@ export class Converter{
 
 
 }
+module.exports=Converter;

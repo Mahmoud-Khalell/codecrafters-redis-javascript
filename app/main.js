@@ -1,7 +1,8 @@
 
-import net from "net";
-import {parser} from "./parser.js";
-import {Converter} from "./converter.js";
+const net = require("net");
+const parser = require("./parser");
+const Converter = require("./converter");
+
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 let mymap=new Map();
 
