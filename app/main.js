@@ -2,13 +2,67 @@
 const net = require("net");
 const parser = require("./parser");
 const Converter = require("./converter");
+const { time } = require("console");
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
-let mymap=new Map();
+let mapForKey=new Map();
+let mapForTimeout=new Map();
 
 console.log("Logs from your program will appear here!");
 let Myparser=new parser();
 let MyConverter=new Converter();
+
+function SetReposatory([command,key,value,ex,t])
+{
+  if(ex===undefined)
+  {
+    mapForKey.set(key,value);
+    mapForTimeout.delete(key);
+
+  }
+  else
+  {
+    ex=ex.toUpperCase();
+    if(ex==="PX")
+    {
+      let timeout=parseInt(t);
+      mapForKey.set(key,value);
+      // Clear previous timeout if exists
+      let now=new Date().getTime();
+      now+=timeout;
+      mapForTimeout[key]=now;
+    
+    }
+    else
+    {
+      
+      let timeout=parseInt(t)*100;
+      mapForKey.set(key,value);
+      // Clear previous timeout if exists
+      let now=new Date().getTime();
+      now+=timeout;
+      mapForTimeout[key]=now;
+    }
+    
+  }
+
+}
+function GetReposatory(key)
+{
+    if(mapForKey.has(key)===false)
+      return "$-1\r\n";
+    let val=mapForKey[key];
+    if(mapForTimeout.has(key)===false)
+      return Myparser._parseBulkString(val);
+
+    let curTime=new Date().getTime();
+    let expireTime=mapForTimeout[key];
+    if(curTime<expireTime)
+      return "$-1\r\n";
+      return Myparser._parseBulkString(val);
+    
+
+}
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
@@ -26,23 +80,15 @@ const server = net.createServer((connection) => {
             // Get Implementation
             else if(parsedData[0]==="GET"){
               let key=parsedData[1];
-              if(mymap.has(key)===false)
-                connection.write("$-1\r\n");
-
-            
-              else{
-                let value=mymap.get(key);
-                let convertedValue=MyConverter._convertBulkString(value);
-                connection.write(convertedValue);
-              }
+              connection.write(GetReposatory(key));
+              
 
             }
 
             // Set Implementation
             else if(parsedData[0]==="SET"){
-              let key=parsedData[1];
-              let value=parsedData[2];
-              mymap.set(key,value);
+              SetReposatory(parsedData)
+
               connection.write("+OK\r\n");
             }
 
