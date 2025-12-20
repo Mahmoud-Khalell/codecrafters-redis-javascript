@@ -123,6 +123,16 @@ function LRange([_,key,startStr,endStr])
 
 
 }
+
+function LLen(key)
+{
+  if(mapForKey.has(key)===false)
+    return ":0\r\n";
+  let arr=mapForKey.get(key);
+  let len=arr.length;
+  return `:${len}\r\n`;
+
+}
 const server = net.createServer((connection) => {
     data=null;
     connection.on("data",(data)=>{
@@ -174,7 +184,11 @@ const server = net.createServer((connection) => {
               let res=LPush(parsedData);
               connection.write(res);
             }
-            
+            else if(parsedData[0]==="LLEN"){
+              let res=LLen(parsedData[1]);
+              connection.write(res);
+            }
+
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
