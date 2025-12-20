@@ -10,7 +10,6 @@ let MyListStore=new ListStore();
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 let mapForKey=new Map();
 let mapForTimeout=new Map();
-let MapOfSetTime=new Map();
 
 function SetReposatory([command,key,value,ex,t])
 {
@@ -68,31 +67,6 @@ function GetReposatory(key)
 
 }
 
-function dquery(connection,key){
-
-  let arg=query.Bind(key,connection);
-  MyListStore.off(key,arg);
-  MapOfSetTime.delete(connection);
-  connection.write("*-1\r\n");
-}
-
-
-function query(key,connection)
-{
-
-  if(MyListStore.keys.has(key)===false)
-    return;
-  let list=MyListStore.keys.get(key);
-  if(list.length===0)
-    return;
-  let val=list[0];
-  list.shift();
-  let resArr=[key,val];
-  let res=MyConverter._convertArray(resArr);
-  connection.write(res);
-  let id=MapOfSetTime.get(connection);
-  clearTimeout(id);
-}
 
 function ProcessQuery(key,connection,timeout){
   if(MyListStore.keys.has(key))
@@ -107,15 +81,29 @@ function ProcessQuery(key,connection,timeout){
           return;
       }
   }
-  let Qr=query.bind(null,key,connection);
-  MyListStore.on(key,Qr);
-  let Qr2=dquery.bind(null,connection,key);
-  timeout=parseInt(timeout);
-  timeout*=1000;
-  if(timeout===0)
-    timeout=500000;
-  let id=setTimeout(Qr2,timeout);
-  MapOfSetTime.set(connection,id);
+  let q1 =()=>{
+    let arr =MyListStore.keys.get(key);
+    if(arr.length>0){
+      let val=arr.shift();
+      val=[key,val]
+      val=MyConverter._convertArray(val);
+      connection.write(val);
+      clearTimeout(id);
+      MyListStore.off(key,q1);
+      return;
+    }
+
+  }
+  let q2=()=>
+  {
+      connection.write("*-1\r\n");
+      MyListStore.off(key,q1);
+
+  }
+  MyListStore.on(key,q1);
+  
+  let id=setTimeout(q2,timeout );
+
 
 }
 
@@ -185,24 +173,6 @@ const server = net.createServer((connection) => {
               connection.write(res);
             }
 
-            else if(parsedData[0]==="BLPOP"){
-              let key=parsedData[1];
-              let id=Math.random().toString(36).substring(2,15);
-              let timeout=parseInt(parsedData[2]);
-              if(timeout===0)
-                timeout=2147483647; //max int value
-              else
-                timeout=timeout*1000;
-
-              if(mapForConsumers.has(key)===false)
-                mapForConsumers.set(key,[]);
-              let consumers=mapForConsumers.get(key);
-              consumers.push(id);
-              setTimeout((connection,id)=>{
-                DelayedQuery(connection,id);
-              },timeout);
-
-            }
             else if(parsedData[0]==="BLPOP"){
               let key=parsedData[1];
               let t=parsedData[2];
