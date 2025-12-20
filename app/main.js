@@ -66,6 +66,7 @@ function GetReposatory(key)
     
 
 }
+let MyConverter=new Converter();
 
 
 function ProcessQuery(key,connection,timeout){
@@ -85,8 +86,10 @@ function ProcessQuery(key,connection,timeout){
     let arr =MyListStore.keys.get(key);
     if(arr.length>0){
       let val=arr.shift();
-      val=[key,val]
+      val=[key,val];
+
       val=MyConverter._convertArray(val);
+      
       connection.write(val);
       clearTimeout(id);
       MyListStore.off(key,q1);
@@ -172,7 +175,7 @@ const server = net.createServer((connection) => {
               let res=MyListStore.LPop(parsedData);
               connection.write(res);
             }
-            
+
 
             else if(parsedData[0]==="BLPOP"){
               let key=parsedData[1];
