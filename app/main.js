@@ -146,32 +146,33 @@ const server = net.createServer((connection) => {
             //push Implementation
             else if(parsedData[0]==="RPUSH"){
               
-              let res=RPush(parsedData);
+              let res=MyListStore.Rpush(parsedData);
               connection.write(res);
 
             }
             // LRANGE Implementation
             else if(parsedData[0]==="LRANGE")
             {
-              let res=LRange(parsedData);
+              let res=MyListStore.Lrange(parsedData);
               connection.write(res); 
-              processQuery(parsedData[1]);
+
             }
 
             else if(parsedData[0]==="LPUSH"){
-              let res=LPush(parsedData);
+              let res=MyListStore.Lpush(parsedData);
               connection.write(res);
-              processQuery(parsedData[1]);
+
 
             }
             else if(parsedData[0]==="LLEN"){
-              let res=LLen(parsedData[1]);
+              let res=MyListStore.LLen(parsedData[1]);
               connection.write(res);
             }
             else if(parsedData[0]==="LPOP"){
-              let res=LPOP(parsedData);
+              let res=MyListStore.LPop(parsedData);
               connection.write(res);
             }
+            
 
             else if(parsedData[0]==="BLPOP"){
               let key=parsedData[1];
