@@ -151,7 +151,7 @@ const server = net.createServer((connection) => {
             else if(parsedData[0]==="LRANGE")
             {
               let res=LRange(parsedData);
-              connection.write(res);
+              connection.write(res); 
             }
 
         // ECHO Implementation
