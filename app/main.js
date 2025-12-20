@@ -52,6 +52,8 @@ function GetReposatory(key)
     if(mapForKey.has(key)===false)
       return "$-1\r\n";
     let val=mapForKey[key];
+    console.log("Getting value for key",key,"value is",val);
+    
     if(mapForTimeout.has(key)===false)
       return MyConverter._convertBulkString(val);
 
@@ -83,7 +85,7 @@ const server = net.createServer((connection) => {
               let val=mapForKey.get(key);
               console.log("Value for key",key,"is",val);
               console.log("val len is",val.length);
-              
+
               connection.write(GetReposatory(key));
               
 

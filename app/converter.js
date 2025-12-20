@@ -22,6 +22,7 @@
     }
     _convertBulkString(val)
     {
+        
         return `$${val.length}\r\n${val}\r\n`;
     }
     _convertInteger(val)
