@@ -90,18 +90,16 @@ function LRange([_,key,startStr,endStr])
 {
   startStr=parseInt(startStr);
   endStr=parseInt(endStr);
-
+  endStr++;
+    
   let empty_arr="*0\r\n";
   if(mapForKey.has(key)===false)
     return empty_arr;
   let arr=mapForKey.get(key);
   let len=arr.length;
-  if(startStr>=len)
-    return empty_arr;
-  if(startStr>endStr)
-    return empty_arr;
-  if(endStr>=len)
-    endStr=len-1;
+  if(endStr===0)
+    endStr=len;
+  
   let arr2=arr.slice(startStr,endStr+1);
   return MyConverter._convertArray(arr2);
 

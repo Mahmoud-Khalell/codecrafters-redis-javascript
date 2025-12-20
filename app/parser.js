@@ -66,7 +66,3 @@
 
 }
 module.exports=parser;
-
-let par=new parser();
-let [data,offset]=par.push("+PING\r\n");
-console.log(data);
