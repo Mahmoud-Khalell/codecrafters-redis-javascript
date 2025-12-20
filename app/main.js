@@ -82,6 +82,7 @@ const server = net.createServer((connection) => {
               let key=parsedData[1];
               let val=mapForKey.get(key);
               console.log("Value for key",key,"is",val);
+              console.log("val len is",val.length);
               
               connection.write(GetReposatory(key));
               
