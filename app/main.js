@@ -47,7 +47,7 @@ const server = net.createServer((connection) => {
             parsedData=MyConverter._convertBulkString(parsedData[1]);
             connection.write(parsedData);
         }
-        Myparser.buffer="";
+        Myparser=new parser();
 
       }
       
