@@ -63,7 +63,8 @@ class LStore extends EventEmmiter{
     }
     LPop([command,key,n]) {
                 
-        if(mapForKey.has(key)===false)
+        if(this.keys.has(key)===false)
+        
             return "$-1\r\n";
         if(n===undefined)n=1;
         n=parseInt(n);

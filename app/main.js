@@ -72,7 +72,7 @@ let MyConverter=new Converter();
 function ProcessQuery(key,connection,timeout){
   timeout=parseInt(timeout)*1000;
   if(timeout===0)timeout=50000;
-  
+
   if(MyListStore.keys.has(key))
   {
       let arr=MyListStore.keys.get(key);
@@ -87,7 +87,7 @@ function ProcessQuery(key,connection,timeout){
   }
   let q1 =()=>{
     let arr =MyListStore.keys.get(key);
-    if(arr.length>0){
+    if(arr && arr.length>0){
       let val=arr.shift();
       val=[key,val];
 
