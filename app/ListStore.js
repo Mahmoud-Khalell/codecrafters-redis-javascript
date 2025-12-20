@@ -1,5 +1,5 @@
 const EventEmmiter=require("events")
-const Converter=require("./MyConverter.js");
+const Converter=require("./converter.js");
 let MyConverter=new Converter();
 
 class LStore extends EventEmmiter{
