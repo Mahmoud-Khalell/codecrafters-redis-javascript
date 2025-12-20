@@ -99,8 +99,8 @@ function LRange([_,key,startStr,endStr])
   let len=arr.length;
   if(endStr===0)
     endStr=len;
-  
-  let arr2=arr.slice(startStr,endStr+1);
+
+  let arr2=arr.slice(startStr,endStr);
   return MyConverter._convertArray(arr2);
 
 
