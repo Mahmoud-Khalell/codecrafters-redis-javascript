@@ -57,10 +57,10 @@ class StringStore{
         if(this.IsValidNumber(val)===false)
         return "-ERR value is not an integer or out of range\r\n" ;
 
+        let ans=MyConverter._convertInteger(Number(val)+1);
         val=String(Number(val)+1);
-        
         this.keys.set(key,val);
-        return MyConverter._convertInteger(val);
+        return ans;
         
 
     }
