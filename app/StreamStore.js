@@ -23,28 +23,30 @@ class StreamStore{
         {
             curS+=1;
         }
-        else if(id.endsWith("*"))
-        {
-            let [t,s]=id.split("-");
-            t=parseInt(t);
-            if(t>curT)
+        else {
+            let [s,t]=id.split("-");
+
+            if(t==="*")
             {
-                curT=t;
-                curS=0;
+                t=parseInt(t);
+                if(t>curT)
+                {
+                    curT=t;
+                    curS=0;
+                }
+                else if(t==curT)
+                    curS++;
+                else
+                    return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
             }
-            else if(t==curT)
-                curS++;
-            else
+            else{
+                t=parseInt(t);
+                s=parseInt(s);
+                if(t<curT || (t===curT && s<=curS)) 
                 return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
-        }
-        else{
-            let [t,s]=id.split("-");
-            t=parseInt(t);
-            s=parseInt(s);
-            if(t<curT || (t===curT && s<=curS)) 
-            return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
-            curS=s;
-            curT=t;
+                curS=s;
+                curT=t;
+            }
         }
         
             let stream=this.store.get(key);
