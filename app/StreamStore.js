@@ -182,7 +182,7 @@ class StreamStore extends EventEmmiter{
             con.write("*-1\r\n");
 
         }
-        let timeId=setTimeout(success, t);
+        let timeId=setTimeout(Failed, t);
         this.on(key,success);
 
         
