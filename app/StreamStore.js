@@ -8,22 +8,47 @@ class StreamStore{
         return this.store.has(key);
     }
     XADD([_,key,id,...fieldValues]){
-        let[t,s]=id.split("-");
-        t=parseInt(t);
-        s=parseInt(s);
         
             if(id==="0-0")
                 return "-ERR The ID specified in XADD must be greater than 0-0\r\n";
-            
+
         if(this.store.has(key)===false)
         {
             this.SequenceNumber.set(key,[0,0]);
             this.store.set(key,{});
         }
+
         let [curT,curS]=this.SequenceNumber.get(key);
-        if(t>curT ||(t===curT && s>curS)){
+        if(id==="*")
+        {
+            curS+=1;
+        }
+        else if(id[-1]==="*")
+        {
+            let [t,s]=id.split("-");
+            t=parseInt(t);
+            if(t>curT)
+            {
+                curT=t;
+                curS=0;
+            }
+            else if(t==curT)
+                curS++;
+            else
+                return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+        }
+        else{
+            let [t,s]=id.split("-");
+            t=parseInt(t);
+            s=parseInt(s);
+            if(t<curT || (t===curT && s<=curS)) 
+            return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+            curS=s;
+            curT=t;
+        }
+        
             let stream=this.store.get(key);
-            this.SequenceNumber.set(key,[t,s]);
+            this.SequenceNumber.set(key,[curT,curS]);
             for(let i=0;i<fieldValues.length;i+=2)
             {
                 let field=fieldValues[i];
@@ -32,8 +57,7 @@ class StreamStore{
             }
             // bulk string
             return `$${id.length}\r\n${id}\r\n`;
-        }
-        return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+        
 
 
     }
