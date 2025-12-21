@@ -8,6 +8,7 @@ class StringStore{
     }
     Set([command,key,value,ex,t])
     {
+
         if(ex===undefined)
         {
             this.keys.set(key,value);
@@ -43,7 +44,26 @@ class StringStore{
             
         }
     }
+    IsValidNumber(val){
+        return val.trim()!="" && Number.isFinite(Number(val));
+    }
 
+    INCR(key){
+        if(this.keys.has(key)===false)
+        {
+            this.keys.set(key,"0");
+        }
+        let val=this.keys.get(key);
+        if(this.IsValidNumber(val)===false)
+        return "-ERR value is not an integer or out of range\r\n" ;
+
+        val=String(Number(val)+1);
+        
+        this.keys.set(key,val);
+        return MyConverter._convertInteger(val);
+        
+
+    }
     Get(key){
             
         if(this.keys.has(key)===false)
@@ -62,7 +82,9 @@ class StringStore{
 
     }
     
-    Exists(key){
+    Exists(key)
+    {
+
         let curTime=new Date().getTime();
         let expireTime=this.timeouts.get(key);
         if(expireTime!=undefined && expireTime<=curTime)
