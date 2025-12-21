@@ -6,7 +6,7 @@ const { time } = require("console");
 const { start } = require("repl");
 const ListStore=require("./ListStore.js");
 const StringStore=require("./StringStore.js");
-const StreamStore=require("stream");
+const StreamStore=require("./StreamStore.js");
 
 let stringStore=new StringStore();
 
@@ -146,7 +146,6 @@ const server = net.createServer((connection) => {
             else if(parsedData[0]==="XADD"){
               let res=streamStore.XADD(parsedData);
               connection.write(res);
-              
             }
         // ECHO Implementation
         else{
