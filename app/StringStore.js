@@ -49,10 +49,11 @@ class StringStore{
     }
 
     INCR(key){
-        if(this.keys.has(key)===false)
+        if(this.Exists(key)===false)
         {
             this.keys.set(key,"0");
         }
+        
         let val=this.keys.get(key);
         if(this.IsValidNumber(val)===false)
         return "-ERR value is not an integer or out of range\r\n" ;
