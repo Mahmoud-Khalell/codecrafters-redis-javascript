@@ -5,67 +5,12 @@ const Converter = require("./converter");
 const { time } = require("console");
 const { start } = require("repl");
 const ListStore=require("./ListStore.js");
+const StringStore=require("./StringStore.js");
+let stringStore=new StringStore();
+
 let MyListStore=new ListStore();
 
-// You can use print statements as follows for debugging, they'll be visible when running tests.
-let mapForKey=new Map();
-let mapForTimeout=new Map();
 
-function SetReposatory([command,key,value,ex,t])
-{
-  if(ex===undefined)
-  {
-    mapForKey.set(key,value);
-    mapForTimeout.delete(key);
-
-  }
-  else
-  {
-    ex=ex.toUpperCase();
-    if(ex==="PX")
-    {
-      let timeout=parseInt(t);
-      mapForKey.set(key,value);
-      // Clear previous timeout if exists
-      let now=new Date().getTime();
-      now+=timeout;
-      mapForTimeout.set(key,now);
-      
-    
-    }
-    else
-    {
-      
-      let timeout=parseInt(t)*100;
-      mapForKey.set(key,value);
-      // Clear previous timeout if exists
-      let now=new Date().getTime();
-      now+=timeout;
-      mapForTimeout.set(key,now);
-      
-    }
-    
-  }
-
-}
-function GetReposatory(key)
-{
-    if(mapForKey.has(key)===false)
-      return "$-1\r\n";
-    let val=mapForKey.get(key);
-    console.log("Getting value for key",key,"value is",val);
-
-    if(mapForTimeout.has(key)===false)
-      return MyConverter._convertBulkString(val);
-
-    let curTime=new Date().getTime();
-    let expireTime=mapForTimeout.get(key);
-    if(curTime>=expireTime)
-      return "$-1\r\n";
-      return MyConverter._convertBulkString(val);
-    
-
-}
 let MyConverter=new Converter();
 
 
@@ -132,20 +77,20 @@ const server = net.createServer((connection) => {
 
             // Get Implementation
             else if(parsedData[0]==="GET"){
+
               let key=parsedData[1];
-              let val=mapForKey.get(key);
               console.log("Value for key",key,"is",val);
               console.log("val len is",val.length);
 
-              connection.write(GetReposatory(key));
+              connection.write(stringStore.Get(key));
               
 
             }
 
             // Set Implementation
             else if(parsedData[0]==="SET"){
-              SetReposatory(parsedData)
-
+              
+              stringStore.Set(parsedData);
               connection.write("+OK\r\n");
             }
 

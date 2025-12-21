@@ -2,13 +2,36 @@ const EventEmmiter=require("events")
 const Converter=require("./converter.js");
 let MyConverter=new Converter();
 
-class LStore extends EventEmmiter{
+class LStore extends EventEmmiter
+{
     constructor()
     {
         super();
         this.keys=new Map();
-    }
+        this.timeouts=new Map();
 
+    }
+    Exist(key){
+        return this.keys.has(key);
+        
+    }
+    Type(key){
+        if(this.keys.has(key)===false)
+            return "+none\r\n";
+        let val=this.keys.get(key);
+        if(Array.isArray(val))
+            return "+list\r\n";
+        let curTime=new Date().getTime();
+        if(this.timeouts.has(key)===false)
+            return "+string\r\n";
+        let expireTime=this.timeouts.get(key);
+        if(curTime>=expireTime)
+            return "+none\r\n";
+        return "+string\r\n";
+
+
+
+    }
     Rpush([command,key,...values])
     {
         if(this.keys.has(key)===false)this.keys.set(key,[]);
