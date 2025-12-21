@@ -1,8 +1,13 @@
+const Converter=require("./converter.js");
+let MyConverter=new Converter();
+
 class StreamStore{
     constructor()
     {
         this.store=new Map();
         this.SequenceNumber=new Map();
+        this.SequenceItem=new Map();
+
     }
     Exist(key){
         return this.store.has(key);
@@ -15,7 +20,7 @@ class StreamStore{
         if(this.store.has(key)===false)
         {
             this.SequenceNumber.set(key,[0,0]);
-            this.store.set(key,{});
+            this.store.set(key,[]);
         }
 
         let [curT,curS]=this.SequenceNumber.get(key);
@@ -56,20 +61,86 @@ class StreamStore{
             }
         }
         
-            let stream=this.store.get(key);
+            let arr=this.store.get(key);
+            arr.push([curT,curS]);
+            this.SequenceItem.set(`${curT}-${curS}`,[]);
+            let stream=this.SequenceItem.get(`${curT}-${curS}`);
+
             this.SequenceNumber.set(key,[curT,curS]);
+
             for(let i=0;i<fieldValues.length;i+=2)
             {
                 let field=fieldValues[i];
                 let value=fieldValues[i+1];
-                stream[field]=value;
+                stream.push(field);
+                stream.push(value);
+                
             }
+
             // bulk string
             id=`${curT}-${curS}`;
             return `$${id.length}\r\n${id}\r\n`;
         
 
 
+    }
+    GetRange(key,startID,endID)
+    {
+        if(this.store.has(key)===false || this.store.get(key).length===0)
+            return "*0\r\n";
+        let arr=this.store.get(key);
+        let Start=this.GetStart(startID);
+        let End=this.GetEnd(endID);
+        let len=arr.length;
+        let l=0,r=len-1;
+        let Lans=0,Rans=len-1;
+        while(l<=r){
+            let mid=Math.floor((l+r)/2);
+            if(Start>=arr[mid])
+                Lans=mid,r=mid-1;
+            else 
+                l=mid+1;
+        }
+        l=0,r=len-1;
+        while(l<=r){
+            let mid=Math.floor((l+r)/2);
+            if(End<=arr[mid])
+                Rans=mid,l=mid+1;
+            else 
+                r=mid-1;
+        }
+        let ans=[];
+        for(let i=Lans;i<=Rans;i++){
+            let localKey=`${arr[i][0]}-${arr[i][1]}`;
+            let stream=this.SequenceItem.get(localKey);
+            ans.push([localKey,stream]);
+        }
+        return MyConverter._convertArray(ans);
+        
+
+
+
+    }
+    GetStart(id)
+    {
+        if(id==="-")
+            return [0,1];
+        let [a,b]=id.split("-");
+        if(b===undefined)
+            b=a==="0"?"1":"0";
+        return [parseInt(a),parseInt(b)];
+
+    }
+    GetEnd(id)
+    {
+        if(id==="+")
+            return [Number.POSITIVE_INFINITY,Number.POSITIVE_INFINITY];
+
+        let [a,b]=id.split("-");
+        if(b===undefined)
+            return [parseInt(a),Number.POSITIVE_INFINITY];
+        
+        return [parseInt(a),parseInt(b)];
     }
 
 }

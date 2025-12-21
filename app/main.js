@@ -147,6 +147,14 @@ const server = net.createServer((connection) => {
               let res=streamStore.XADD(parsedData);
               connection.write(res);
             }
+            else if(parsedData[0]==="XRANGE"){
+              let key=parsedData[1];
+              let start=parsedData[2];
+              let end=parsedData[3];
+              let res=streamStore.GetRange(key,start,end);
+              connection.write(res);
+              
+            }
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);

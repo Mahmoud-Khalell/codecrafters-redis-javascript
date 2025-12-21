@@ -118,8 +118,4 @@ class LStore extends EventEmmiter
 
 }
 module.exports=LStore;
-let a='1-*';
-if(a.endsWith("*"))
-    console.log("yes");
-else
-    console.log("no");
+
