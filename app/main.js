@@ -169,6 +169,11 @@ const server = net.createServer((connection) => {
               let id=parsedData[5];
               streamStore.asyncXREAD(connection,t,key,id);
             }
+            else if(parsedData[0]==="INCR"){
+              let key=parsedData[1];
+              let res=stringStore.INCR(key);
+              connection.write(res);
+            }
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
