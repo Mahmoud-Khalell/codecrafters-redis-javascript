@@ -16,14 +16,13 @@ class StreamStore{
         {
             if(id==="0-0")
                 return "-ERR The ID specified in XADD must be greater than 0-0\r\n";
-            let SID=this.SequenceNumber.get(key);
-            SID=[-1,-1];
+            this.SequenceNumber.set(key,[0,0]);
             this.store.set(key,{});
         }
         let [curT,curS]=this.SequenceNumber.get(key);
         if(t>curT ||(t===curT && s>curS)){
             let stream=this.store.get(key);
-            stream["id"]=id;
+            this.SequenceNumber.set(key,[t,s]);
             for(let i=0;i<fieldValues.length;i+=2)
             {
                 let field=fieldValues[i];
@@ -34,7 +33,7 @@ class StreamStore{
             return `$${id.length}\r\n${id}\r\n`;
         }
         return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
-        
+
 
     }
 
