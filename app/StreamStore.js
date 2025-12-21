@@ -23,7 +23,7 @@ class StreamStore{
         {
             curS+=1;
         }
-        else if(id[-1]==="*")
+        else if(id.endsWith("*"))
         {
             let [t,s]=id.split("-");
             t=parseInt(t);
