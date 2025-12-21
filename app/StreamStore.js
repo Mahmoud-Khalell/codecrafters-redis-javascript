@@ -21,7 +21,13 @@ class StreamStore{
         let [curT,curS]=this.SequenceNumber.get(key);
         if(id==="*")
         {
-            curS+=1;
+            let t=new Date().getTime();
+            if(t>curT)
+            {
+                curT=t;
+                curS=0;
+            }
+            else curS++;
         }
         else {
             let [t,s]=id.split("-");
