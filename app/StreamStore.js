@@ -158,6 +158,7 @@ class StreamStore extends EventEmmiter{
             id=`${id[0]}-${id[1]}`;
 
         }
+        console.log("XREAD WAIT called for key",key,"id",id,"timeout",t);
         let l=this.Last(key);
         let id2=this.GetStart(id);
         if(l>id2){
@@ -183,7 +184,7 @@ class StreamStore extends EventEmmiter{
         }
         let timeId=setTimeout(success, t);
         this.on(key,success);
-        
+
         
 
     }
