@@ -132,6 +132,16 @@ const server = net.createServer((connection) => {
               
               
             }
+            else if(parsedData[0]==="TYPE"){
+              let key=parsedData[1];
+              if(stringStore.Exists(key))
+                connection.write("+string\r\n");
+              else if(MyListStore.keys.has(key))
+                connection.write("+list\r\n");
+              else
+                connection.write("+none\r\n");
+              
+            }
         // ECHO Implementation
         else{
             parsedData=MyConverter._convertBulkString(parsedData[1]);
