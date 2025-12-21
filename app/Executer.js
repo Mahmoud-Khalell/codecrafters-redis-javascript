@@ -70,6 +70,11 @@ class Executer extends EventEmitter{
                 con.write("-ERR EXEC without MULTI\r\n");
                 return;
             }
+            this.status=true;
+            if(this.queue.length===0){
+                con.write("*0\r\n");
+                return;
+            }
             con.write("+OK\r\n");
             this.exec();
             return;
