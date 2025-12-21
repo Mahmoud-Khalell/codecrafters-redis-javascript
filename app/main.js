@@ -116,7 +116,7 @@ function ProcessQuery(key,connection,timeout){
 const server = net.createServer((connection) => {
     data=null;
     let Myparser=new parser();
-    let MyConverter=new Converter();
+    let MyConverter=new Converter(); 
 
     connection.on("data",(data)=>{
       let [parsedData,_]=Myparser.push(data.toString());
