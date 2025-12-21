@@ -70,8 +70,8 @@ let MyConverter=new Converter();
 
 
 function ProcessQuery(key,connection,timeout){
-  timeout=parseInt(timeout)*1000;
-  if(timeout===0)timeout=50000;
+  timeout=parseFloat(timeout)*1000;
+  if(timeout===0)timeout=50000000;
 
   if(MyListStore.keys.has(key))
   {
