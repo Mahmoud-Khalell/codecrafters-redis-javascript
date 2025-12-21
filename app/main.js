@@ -1,12 +1,12 @@
 
 const net = require("net");
 const Executer=require("./Executer.js");
+const parser=require("./parser.js");
 let executer=new Executer();
 
 const server = net.createServer((connection) => {
     data=null;
     let Myparser=new parser();
-    let MyConverter=new Converter(); 
 
     connection.on("data",(data)=>{
       let [parsedData,_]=Myparser.push(data.toString());
