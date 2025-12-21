@@ -65,7 +65,7 @@ class Executer extends EventEmitter{
 
     }
     add(parsedData,con){
-        if(query[0]==="EXEC"){
+        if(parsedData[0]==="EXEC"){
             if(this.status===true){
                 con.write("-ERR EXEC without MULTI\r\n");
                 return;
