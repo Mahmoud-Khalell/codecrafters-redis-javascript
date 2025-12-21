@@ -70,6 +70,7 @@ class Executer extends EventEmitter{
                 con.write("-ERR EXEC without MULTI\r\n");
                 return;
             }
+            con.write("+OK\r\n");
             this.exec();
             return;
         }
@@ -84,7 +85,7 @@ class Executer extends EventEmitter{
             let [parsedData,connection]=arr.shift();
             if(parsedData[0]==="MULTI"){
                 this.status=false;
-                connection.write("+ok\r\n");
+                connection.write("+OK\r\n");
                 return;
             }
                 if(parsedData[0]==="PING")
