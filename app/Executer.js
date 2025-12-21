@@ -79,9 +79,12 @@ class Executer extends EventEmitter{
             this.exec();
             return;
         }
+
         this.queue.push([parsedData,con]);
         if(this.status===true)
             this.exec();
+        else
+            con.write("+QUEUED\r\n");
     }
     exec()
     {
