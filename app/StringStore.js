@@ -64,7 +64,7 @@ class StringStore{
     Exists(key){
         let curTime=new Date().getTime();
         let expireTime=this.timeouts.get(key);
-        if(expireTime!=undefined && expireTime>=curTime)
+        if(expireTime!=undefined && expireTime<=curTime)
         {
             this.keys.delete(key);
             this.timeouts.delete(key);
