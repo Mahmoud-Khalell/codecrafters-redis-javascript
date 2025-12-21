@@ -42,7 +42,7 @@ class StreamStore{
             else{
                 t=parseInt(t);
                 s=parseInt(s);
-                
+
                 if(t<curT || (t===curT && s<=curS)) 
                 return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
                 curS=s;
@@ -59,6 +59,7 @@ class StreamStore{
                 stream[field]=value;
             }
             // bulk string
+            id=`${curT}-${curS}`;
             return `$${id.length}\r\n${id}\r\n`;
         
 
