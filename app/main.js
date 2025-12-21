@@ -79,9 +79,7 @@ const server = net.createServer((connection) => {
             else if(parsedData[0]==="GET"){
 
               let key=parsedData[1];
-              console.log("Value for key",key,"is",val);
-              console.log("val len is",val.length);
-
+              
               connection.write(stringStore.Get(key));
               
 
@@ -140,7 +138,7 @@ const server = net.createServer((connection) => {
                 connection.write("+list\r\n");
               else
                 connection.write("+none\r\n");
-              
+
             }
         // ECHO Implementation
         else{
