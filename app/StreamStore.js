@@ -24,9 +24,9 @@ class StreamStore{
             curS+=1;
         }
         else {
-            let [s,t]=id.split("-");
+            let [t,s]=id.split("-");
 
-            if(t==="*")
+            if(s==="*")
             {
                 t=parseInt(t);
                 if(t>curT)
@@ -42,6 +42,7 @@ class StreamStore{
             else{
                 t=parseInt(t);
                 s=parseInt(s);
+                
                 if(t<curT || (t===curT && s<=curS)) 
                 return "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
                 curS=s;
