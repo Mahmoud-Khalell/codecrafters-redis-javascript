@@ -17,9 +17,10 @@ class LStore extends EventEmmiter{
         {
             list.push(val);
         }
+        let len=list.length;
         this.emit(key);
 
-        return `:${list.length}\r\n`;
+        return `:${len}\r\n`;
     }
     Lpush([command,key,...values])
     {
@@ -29,9 +30,10 @@ class LStore extends EventEmmiter{
         {
             list.unshift(val);
         }
+        let len=list.length;
         this.emit(key);
 
-        return `:${list.length}\r\n`;
+        return `:${len}\r\n`;
     }
     Lrange([command,key,startStr,endStr])
     {
