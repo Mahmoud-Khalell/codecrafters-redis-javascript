@@ -6,13 +6,13 @@ const { time } = require("console");
 const { start } = require("repl");
 const ListStore=require("./ListStore.js");
 const StringStore=require("./StringStore.js");
+const StreamStore=require("stream");
+
 let stringStore=new StringStore();
 
 let MyListStore=new ListStore();
-
-
 let MyConverter=new Converter();
-
+let streamStore=new StreamStore();
 
 function ProcessQuery(key,connection,timeout){
   timeout=parseFloat(timeout)*1000;
@@ -136,9 +136,17 @@ const server = net.createServer((connection) => {
                 connection.write("+string\r\n");
               else if(MyListStore.keys.has(key))
                 connection.write("+list\r\n");
+              else if(streamStore.Exist(key))
+                connection.write("+stream\r\n");
+
               else
                 connection.write("+none\r\n");
 
+            }
+            else if(parsedData[0]==="XADD"){
+              let res=streamStore.XADD(parsedData);
+              connection.write(res);
+              
             }
         // ECHO Implementation
         else{

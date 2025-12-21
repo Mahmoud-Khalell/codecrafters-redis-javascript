@@ -13,7 +13,7 @@ class LStore extends EventEmmiter
     }
     Exist(key){
         return this.keys.has(key);
-        
+
     }
     Type(key){
         if(this.keys.has(key)===false)
@@ -118,6 +118,3 @@ class LStore extends EventEmmiter
 
 }
 module.exports=LStore;
-let a="1.5";
-let b=parseFloat(a);
-console.log(b);
