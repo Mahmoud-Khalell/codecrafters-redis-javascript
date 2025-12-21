@@ -12,10 +12,11 @@ class StreamStore{
         t=parseInt(t);
         s=parseInt(s);
         
-        if(this.store.has(key)===false)
-        {
             if(id==="0-0")
                 return "-ERR The ID specified in XADD must be greater than 0-0\r\n";
+            
+        if(this.store.has(key)===false)
+        {
             this.SequenceNumber.set(key,[0,0]);
             this.store.set(key,{});
         }
