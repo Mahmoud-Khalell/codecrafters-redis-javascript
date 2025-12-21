@@ -13,7 +13,7 @@ class StringStore extends EventEmmiter{
 
         if(ex===undefined)
         {
-            t="1000000000000"; //A very large time
+            t="1000000000"; //A very large time
             ex="PX";
 
         }
