@@ -156,11 +156,18 @@ const server = net.createServer((connection) => {
               connection.write(res);
 
             }
-            else if(parsedData[0]==="XREAD"){
+            else if(parsedData[0]==="XREAD" && parsedData[1]==="streams")
+            {
               let res=streamStore.XREAD(parsedData);
               res=MyConverter._convertArray(res);
               connection.write(res);
-              
+
+            }
+            else if(parsedData[0]==="XREAD" ){
+              let t=parsedData[2];
+              let key=parsedData[4];
+              let id=parsedData[5];
+              streamStore.asyncXREAD(connection,t,key,id);
             }
         // ECHO Implementation
         else{

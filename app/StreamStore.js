@@ -1,9 +1,11 @@
 const Converter=require("./converter.js");
+const EventEmmiter=require("events");
 let MyConverter=new Converter();
 
-class StreamStore{
+class StreamStore extends EventEmmiter{
     constructor()
     {
+        super();
         this.store=new Map();
         this.SequenceNumber=new Map();
         this.SequenceItem=new Map();
@@ -12,7 +14,8 @@ class StreamStore{
     Exist(key){
         return this.store.has(key);
     }
-    XADD([_,key,id,...fieldValues]){
+    XADD([_,key,id,...fieldValues])
+    {
         
             if(id==="0-0")
                 return "-ERR The ID specified in XADD must be greater than 0-0\r\n";
@@ -79,7 +82,10 @@ class StreamStore{
 
             // bulk string
             id=`${curT}-${curS}`;
-            return `$${id.length}\r\n${id}\r\n`;
+            let ans= `$${id.length}\r\n${id}\r\n`;
+            this.emit(key);
+            return ans;
+
         
 
 
@@ -139,6 +145,61 @@ class StreamStore{
 
         }
         return res;
+
+    }
+    asyncXREAD(con,t,key,id){
+        t=parseInt(t);
+        if(t===0)
+            t=1000000000;
+
+        if(id=="$")
+        {
+            id=this.Last(key);
+            id=`${id[0]}-${id[1]}`;
+
+        }
+        let l=this.Last(key);
+        let id2=this.GetStart(id);
+        if(l>id2){
+            let ans= this.XREAD([null,null,key,id]);
+            ans=MyConverter._convertArray(ans);
+            con.write(ans);
+            return;
+        }
+        let success=()=>{
+            let localL=this.Last(key);
+            if(localL>id2){
+                let ans= this.XREAD([null,null,key,id]);
+                ans=MyConverter._convertArray(ans);
+                con.write(ans);
+                this.off(key,success);
+                clearTimeout(timeId);
+            }
+        }
+        let Failed=()=>{
+            this.off(key,success);
+            con.write("*-1\r\n");
+
+        }
+        let timeId=setTimeout(success, t);
+        this.on(key,success);
+        
+        
+
+    }
+    First(key){
+        if(this.store.has(key)===false || this.store.get(key).length===0)
+            return [0,0];
+        let arr=this.store.get(key);
+        return [arr[0][0],arr[0][1]];
+
+    }
+    Last(key){
+        if(this.store.has(key)===false || this.store.get(key).length===0)
+            return [0,0];
+        let arr=this.store.get(key);
+        return [arr[arr.length-1][0],arr[arr.length-1][1]];
+
 
     }
     GetStart(id)
