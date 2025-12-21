@@ -60,6 +60,7 @@ class StringStore{
         let ans=MyConverter._convertInteger(Number(val)+1);
         val=String(Number(val)+1);
         this.keys.set(key,val);
+        console.log("ans is",ans);
         return ans;
         
 
