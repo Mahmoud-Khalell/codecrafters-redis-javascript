@@ -1,49 +1,45 @@
+const { clear } = require("console");
 const Converter=require("./converter")
+const EventEmmiter=require("events");
 let MyConverter=new Converter();
-class StringStore{
+class StringStore extends EventEmmiter{
     constructor()
     {
+        super();
         this.keys=new Map();
-        this.timeouts=new Map();
     }
     Set([command,key,value,ex,t])
     {
 
         if(ex===undefined)
         {
-            this.keys.set(key,value);
-            this.timeouts.delete(key);
+            t="1000000000000"; //A very large time
+            ex="PX";
 
         }
+        ex=ex.toUpperCase();
+        if(ex==="PX")
+            t=parseInt(t);
         else
-        {
-            ex=ex.toUpperCase();
-            if(ex==="PX")
-            {
-            let timeout=parseInt(t);
-            this.keys.set(key,value);
-            // Clear previous timeout if exists
-            let now=new Date().getTime();
-            now+=timeout;
-            this.timeouts.set(key,now);
-            
-            
-            }
-            else
-            {
-            
-            let timeout=parseFloat(t)*1000;
-            this.keys.set(key,value);
-            // Clear previous timeout if exists
-            let now=new Date().getTime();
-            now+=timeout;
-            this.timeouts.set(key,now);
+            t=parseFloat(t)*1000;
 
-            
-            }
-            
+        this.keys.set(key,value);
+        this.emit(key);
+
+        let OnUpdate=()=>{
+            clearTimeout(id);
         }
+        let OnTimeOut=()=>{
+            this.keys.delete(key);
+        }
+
+        let id=setTimeout(OnTimeOut,t);
+        this.on(key,OnUpdate);
+        
+            
+        
     }
+
     IsValidNumber(val){
         return val.trim()!="" && Number.isFinite(Number(val));
     }
@@ -53,7 +49,7 @@ class StringStore{
         {
             this.keys.set(key,"0");
         }
-        
+
         let val=this.keys.get(key);
         if(this.IsValidNumber(val)===false)
         return "-ERR value is not an integer or out of range\r\n" ;
@@ -73,27 +69,12 @@ class StringStore{
         let val=this.keys.get(key);
         console.log("Getting value for key",key,"value is",val);
 
-        if(this.timeouts.has(key)===false)
-        return MyConverter._convertBulkString(val);
-
-        let curTime=new Date().getTime();
-        let expireTime=this.timeouts.get(key);
-        if(curTime>=expireTime)
-        return "$-1\r\n";
         return MyConverter._convertBulkString(val);
 
     }
     
     Exists(key)
     {
-
-        let curTime=new Date().getTime();
-        let expireTime=this.timeouts.get(key);
-        if(expireTime!=undefined && expireTime<=curTime)
-        {
-            this.keys.delete(key);
-            this.timeouts.delete(key);
-        }
         return this.keys.has(key);
 
     }
