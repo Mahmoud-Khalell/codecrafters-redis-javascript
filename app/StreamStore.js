@@ -87,7 +87,7 @@ class StreamStore{
     GetRange(key,startID,endID)
     {
         if(this.store.has(key)===false || this.store.get(key).length===0)
-            return "*0\r\n";
+            return [];
 
         let arr=this.store.get(key);
         let Start=this.GetStart(startID);
@@ -116,10 +116,29 @@ class StreamStore{
             let stream=this.SequenceItem.get(localKey);
             ans.push([localKey,stream]);
         }
-        return MyConverter._convertArray(ans);
+        return ans;
 
 
 
+
+    }
+    XREAD([_,dd,...keysAndIds]){
+        let len=keysAndIds.length;
+        let keys=keysAndIds.slice(0,len/2);
+        let ids=keysAndIds.slice(len/2,len);
+
+        let res=[];
+        for(let i=0;i<keys.length;i++){
+            let key=keys[i];
+            let id=ids[i];
+            id=this.GetStart(id);
+            
+            id=`${id[0]}-${id[1]+1}`;
+            let localRes=this.GetRange(key,id,"+");
+            res.push([key,localRes]);
+
+        }
+        return res;
 
     }
     GetStart(id)

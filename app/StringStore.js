@@ -61,6 +61,7 @@ class StringStore{
         return MyConverter._convertBulkString(val);
 
     }
+    
     Exists(key){
         let curTime=new Date().getTime();
         let expireTime=this.timeouts.get(key);

@@ -152,6 +152,13 @@ const server = net.createServer((connection) => {
               let start=parsedData[2];
               let end=parsedData[3];
               let res=streamStore.GetRange(key,start,end);
+              res=MyConverter._convertArray(res);
+              connection.write(res);
+
+            }
+            else if(parsedData[0]==="XREAD"){
+              let res=streamStore.XREAD(parsedData);
+              res=MyConverter._convertArray(res);
               connection.write(res);
               
             }
