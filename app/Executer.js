@@ -57,14 +57,17 @@ function ProcessQuery(key,connection,timeout){
 
 }
 
-class Executer extends EventEmitter{
-    constructor(){
-        super();
+class Executer {
+    constructor(connection){
+      
         this.queue=[];
         this.status=true;
-
+        this.connection=connection;
     }
-    add(parsedData,con){
+    add(parsedData)
+    {
+      let con=this.connection;
+
         if(parsedData[0]==="EXEC"){
             if(this.status===true){
                 con.write("-ERR EXEC without MULTI\r\n");
@@ -80,17 +83,19 @@ class Executer extends EventEmitter{
             return;
         }
 
-        this.queue.push([parsedData,con]);
+        this.queue.push(parsedData);
         if(this.status===true)
             this.exec();
         else
             con.write("+QUEUED\r\n");
+        
     }
     exec()
     {
+      let connection=this.connection;
         let arr=this.queue;
         while(arr.length>0){
-            let [parsedData,connection]=arr.shift();
+            let parsedData=arr.shift();
             if(parsedData[0]==="MULTI"){
                 this.status=false;
                 connection.write("+OK\r\n");

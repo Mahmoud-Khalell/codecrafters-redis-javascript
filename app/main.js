@@ -2,7 +2,7 @@
 const net = require("net");
 const Executer=require("./Executer.js");
 const parser=require("./parser.js");
-let executer=new Executer();
+let executerMap=new Map();
 
 const server = net.createServer((connection) => {
     data=null;
@@ -15,7 +15,11 @@ const server = net.createServer((connection) => {
         console.log("Received Data:",parsedData);
 
           //Ping Pong Implementation
-        executer.add(parsedData,connection);
+        if(executerMap.has(connection)===false)
+          executerMap.set(connection,new Executer(connection));
+        let executer=executerMap.get(connection);
+        executer.add(parsedData);
+        
         
         Myparser=new parser();
 
