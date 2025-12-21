@@ -88,6 +88,7 @@ class StreamStore{
     {
         if(this.store.has(key)===false || this.store.get(key).length===0)
             return "*0\r\n";
+
         let arr=this.store.get(key);
         let Start=this.GetStart(startID);
         let End=this.GetEnd(endID);
@@ -96,7 +97,7 @@ class StreamStore{
         let Lans=0,Rans=len-1;
         while(l<=r){
             let mid=Math.floor((l+r)/2);
-            if(Start>=arr[mid])
+            if(Start<=arr[mid])
                 Lans=mid,r=mid-1;
             else 
                 l=mid+1;
@@ -104,7 +105,7 @@ class StreamStore{
         l=0,r=len-1;
         while(l<=r){
             let mid=Math.floor((l+r)/2);
-            if(End<=arr[mid])
+            if(End>=arr[mid])
                 Rans=mid,l=mid+1;
             else 
                 r=mid-1;
@@ -116,7 +117,7 @@ class StreamStore{
             ans.push([localKey,stream]);
         }
         return MyConverter._convertArray(ans);
-        
+
 
 
 
