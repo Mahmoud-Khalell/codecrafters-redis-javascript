@@ -81,7 +81,18 @@ class Executer {
             this.exec();
             return;
         }
+        if(parsedData[0]==="DISCARD"){
+          if(this.status===true){
+                con.write("-ERR DISCARD without MULTI\r\n");
+                return;
+            }
+            this.status=true;
+            this.queue=[];
+            con.write("+OK\r\n");
+            return;
 
+        }
+        
         this.queue.push(parsedData);
         if(this.status===true)
             this.exec();
