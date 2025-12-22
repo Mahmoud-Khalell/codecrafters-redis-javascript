@@ -74,11 +74,10 @@ class Executer {
                 return;
             }
             this.status=true;
-            if(this.queue.length===0){
-                con.write("*0\r\n");
-                return;
-            }
-            con.write("+OK\r\n");
+            
+            let len=this.queue.length;
+            con.write(`*${len}\r\n`);
+            
             this.exec();
             return;
         }

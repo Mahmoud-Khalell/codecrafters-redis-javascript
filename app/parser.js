@@ -66,9 +66,3 @@
 
 }
 module.exports=parser;
-
-let arr=[1,2,3,4,5];
-x=2;
-let arr2=arr.slice(0,x);
-arr=arr.slice(x);
-console.log(arr2,arr);
