@@ -83,7 +83,7 @@ class skipList{
         for(let i=this.lvl-1;i>=0;i--){
             while(cur.next[i] && cur.span[i]+sum<=order){
                 sum+=cur.span[i];
-                cur=cur.next[i];
+                cur=cur.next[i]; 
             }
 
         }
