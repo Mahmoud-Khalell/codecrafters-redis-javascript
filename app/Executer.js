@@ -120,7 +120,7 @@ class Executer {
               let status=setStore.zadd(parsedData);
             }
             // Get Implementation
-            else if(parsedData[0]==="GET"){
+            else if(parsedData[0]==="GET"){ 
 
               let key=parsedData[1];
               
