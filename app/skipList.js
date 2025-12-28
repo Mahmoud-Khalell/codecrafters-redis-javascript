@@ -6,9 +6,20 @@ class Node{
         
     }
 }
-
+let cmp=(a,b)=>{
+    if(a[0]==b[0]){
+        if(a[1]<b[1])
+            return -1;
+        if(a[1]==b[1])
+            return 0;
+        return 1;
+    }
+    if(a[0]<b[0])
+        return -1;
+    return 1;
+}
 class skipList{
-    constructor(maxLvl=20,p)
+    constructor(maxLvl=20,p=.5)
     {
         this.lvl=1;
         this.p=p;
