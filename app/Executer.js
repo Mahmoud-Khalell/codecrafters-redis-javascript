@@ -136,6 +136,26 @@ class Executer {
               let ans=mysetStore.zrange(parsedData);
               connection.write(MyConverter._convertArray(ans));
             }
+
+            else if(parsedData[0]==="ZSCORE")
+            {
+              let ans=mysetStore.zscore(parsedData);
+              connection.write(MyConverter._convertBulkString(ans));
+            }
+
+            else if(parsedData[0]==="ZREM")
+            {
+              let ans=mysetStore.zrem(parsedData);
+              connection.write(MyConverter._convertInteger(ans));
+            }
+            
+            else if(parsedData[0]==="ZCARD")
+            {
+              let ans=mysetStore.zcard(parsedData);
+              connection.write(MyConverter._convertInteger(ans));
+            }
+            
+            
             // Get Implementation
             else if(parsedData[0]==="GET"){ 
 

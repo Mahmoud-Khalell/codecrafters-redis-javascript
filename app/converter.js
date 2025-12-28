@@ -21,7 +21,8 @@
     }
     _convertBulkString(val)
     {
-        
+        if(val ===null)
+            return "$-1\r\n";
         return `$${val.length}\r\n${val}\r\n`;
     }
     _convertInteger(val)

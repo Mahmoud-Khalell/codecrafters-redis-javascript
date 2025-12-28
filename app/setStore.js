@@ -70,5 +70,39 @@ class SetStore{
         }
         return ans
     }
+    zscore([_,key,key2]){
+        if(!this.Rank.has(key))
+            return null;
+        let rmap=this.Rank.get(key);
+        if(!rmap.has(key2))
+            return null;
+        let ans=rmap.get(key2);
+        return ""+ans;
+
+    }
+    zrem([_,key,key2]){
+        if(!this.Rank.has(key))
+            return 0;
+        let rmap=this.Rank.get(key);
+        let curList=this.list.get(key);
+        if(!rmap.has(key2))
+            return 0;
+        let score=rmap.get(key2);
+        curList.remove([score,key2]);
+        rmap.remove(key2);
+        return 1;
+        
+
+    }
+
+    zcard([_,key,key2]){
+        if(!this.Rank.has(key))
+            return 0;
+        let rmap=this.Rank.get(key);
+        return rmap.size();
+        
+
+    }
+    
 }
 module.exports=SetStore;
