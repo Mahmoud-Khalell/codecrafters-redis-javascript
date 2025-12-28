@@ -6,7 +6,7 @@ const { start } = require("repl");
 const ListStore=require("./ListStore.js");
 const StringStore=require("./StringStore.js");
 const StreamStore=require("./StreamStore.js");
-
+const setStore= new require('./setStore.js');
 let stringStore=new StringStore();
 
 let MyListStore=new ListStore();
@@ -116,6 +116,9 @@ class Executer {
               connection.write("+PONG\r\n");
             }
 
+            else if(parsedData[0]==="ZADD"){
+              let status=setStore.zadd(parsedData);
+            }
             // Get Implementation
             else if(parsedData[0]==="GET"){
 
