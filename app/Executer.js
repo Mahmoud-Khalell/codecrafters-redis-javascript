@@ -7,7 +7,7 @@ const ListStore=require("./ListStore.js");
 const StringStore=require("./StringStore.js");
 const StreamStore=require("./StreamStore.js");
 const SetStore= require('./setStore.js');
-const mysetStore=new setStore();
+const mysetStore=new SetStore();
 let stringStore=new StringStore();
 
 let MyListStore=new ListStore();
