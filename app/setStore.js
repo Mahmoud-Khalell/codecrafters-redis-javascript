@@ -1,5 +1,4 @@
 const skipList = require('./skipList');
-const SkipList=require('./skipList');
 const RankMap=new Map();
 const listMap=new Map();
 class SetStore{
@@ -10,7 +9,7 @@ class SetStore{
     zadd([_,key,rank,key2]){
         if(!this.Rank.has(key)){
             this.Rank.set(key,new Map());
-            this.list=new skipList();
+            this.list.set(key,new skipList());
         }
         let rmap=this.Rank.get(key);
         let curList=this.list.get(key);
