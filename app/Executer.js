@@ -118,6 +118,8 @@ class Executer {
 
             else if(parsedData[0]==="ZADD"){
               let status=setStore.zadd(parsedData);
+              status=MyConverter._convertInteger(status);
+              connection.write(status);
             }
             // Get Implementation
             else if(parsedData[0]==="GET"){ 
