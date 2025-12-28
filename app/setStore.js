@@ -32,7 +32,7 @@ class SetStore{
         let rank=rmap.get(key2);
         return curList.orderOfKey([rank,key2]);
     }
-    zrange([key,start,end]){
+    zrange([_,key,start,end]){
         if(!this.Rank.has(key))
             return [];
 
