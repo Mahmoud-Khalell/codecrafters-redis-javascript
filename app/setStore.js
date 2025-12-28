@@ -15,8 +15,9 @@ class SetStore{
         let rmap=this.Rank.get(key);
         let curList=this.list.get(key);
         let exist=rmap.has(key2);
+        let old=rmap.get(key2);
         rmap.set(key2,rank);
-        if(exist)curList.remove([rank,key2]);
+        if(exist)curList.remove([old,key2]);
         curList.insert([rank,key2]);
         return exist;
         
