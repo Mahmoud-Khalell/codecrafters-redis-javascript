@@ -124,6 +124,13 @@ class Executer {
               else
                 connection.write(':1\r\n');
             }
+            else if(parsedData[0]==="ZRANK"){
+              let ans=mysetStore.zrank(parsedData);
+              if(ans===-1)
+                connection.write("$-1\r\n");
+              else
+                connection.write(MyConverter._convertInteger(ans));
+            }
             // Get Implementation
             else if(parsedData[0]==="GET"){ 
 
