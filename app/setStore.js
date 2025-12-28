@@ -35,6 +35,7 @@ class SetStore{
     zrange([key,start,end]){
         if(!this.Rank.has(key))
             return [];
+
         start=parseInt(start);
         end=parseInt(end);
         let rmap=this.Rank.get(key);
@@ -60,6 +61,7 @@ class SetStore{
             end=len-1;
         start++;
         end++;
+        console.log(`query param are {${start},${end}}`);
         let cur=curList.getByOrder(start);
         let ans=[];
         for(let i =start;i<=end;i++){
