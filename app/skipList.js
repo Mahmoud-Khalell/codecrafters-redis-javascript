@@ -99,7 +99,7 @@ class skipList{
             }
             prev[i]=x;
         }
-        if(!x.next[0]||x.next[0].key!=key )
+        if(!x.next[0]||x.next[0].key[0]!=key[0] || x.next[0].key[1]!=key[1] )
             return false;
 
         x=x.next[0];

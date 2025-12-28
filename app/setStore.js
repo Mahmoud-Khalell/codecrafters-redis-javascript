@@ -18,11 +18,9 @@ class SetStore{
         let old=rmap.get(key2);
         rmap.set(key2,rank);
 
-        console.log(curList.size);
         if(exist)curList.remove([old,key2]);
-        console.log(curList.size);
         curList.insert([rank,key2]);
-        console.log(curList.size);
+
         return exist;
         
     }
@@ -94,13 +92,13 @@ class SetStore{
             return 0;
         let score=rmap.get(key2);
         curList.remove([score,key2]);
-        rmap.remove(key2);
+        rmap.delete(key2);
         return 1;
         
 
     }
 
-    zcard([_,key,key2]){
+    zcard([_,key]){
         if(!this.Rank.has(key))
             return 0;
         let rmap=this.list.get(key);
@@ -111,3 +109,9 @@ class SetStore{
     
 }
 module.exports=SetStore;
+a= new SetStore();
+a.zadd([a,'ahmed',1,'ali']);
+a.zadd([a,'ahmed',2,'ali']);
+console.log(a.zcard([a,'ahmed']));
+a.zrem([a,'ahmed','ali']);
+console.log(a.zcard([a,'ahmed']));
