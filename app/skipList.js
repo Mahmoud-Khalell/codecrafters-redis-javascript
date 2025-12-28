@@ -101,6 +101,7 @@ class skipList{
         }
         if(!x.next[0]||x.next[0].key!=key )
             return false;
+        
         x=x.next[0];
         for(let i=this.lvl-1;i>=0;i--)
         {
