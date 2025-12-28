@@ -76,7 +76,7 @@ class skipList{
             }
 
         }
-        return cur.key;
+        return cur;
     }
     orderOfKey(key){
         let x=this.head;

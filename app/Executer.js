@@ -131,6 +131,11 @@ class Executer {
               else
                 connection.write(MyConverter._convertInteger(ans));
             }
+
+            else if(parsedData[0]==="ZRANGE"){
+              let ans=mysetStore.zrange(parsedData);
+              connection.write(MyConverter._convertArray(ans));
+            }
             // Get Implementation
             else if(parsedData[0]==="GET"){ 
 

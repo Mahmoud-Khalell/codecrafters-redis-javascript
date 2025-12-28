@@ -32,5 +32,41 @@ class SetStore{
         let rank=rmap.get(key2);
         return curList.orderOfKey([rank,key2]);
     }
+    zrange([key,start,end]){
+        if(!this.Rank.has(key))
+            return [];
+        start=parseInt(start);
+        end=parseInt(end);
+        let rmap=this.Rank.get(key);
+        let curList=this.list.get(key);
+        let len=curList.size;
+        if(start<0)
+        {
+            if(Math.abs(start)>=len)
+                start=0;
+            else 
+                start+=len;
+        }
+        if(end<0)
+        {
+            if(Math.abs(end)>=len)
+                end=0;
+            else 
+                end+=len;
+
+
+        }
+        if(end>=len)
+            end=len-1;
+        start++;
+        end++;
+        let cur=curList.getByOrder(start);
+        let ans=[];
+        for(let i =start;i<=end;i++){
+            ans.push(cur.key[1]);
+            cur=cur.next[0];
+        }
+        return ans
+    }
 }
 module.exports=SetStore;
