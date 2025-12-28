@@ -98,8 +98,8 @@ class SetStore{
     zcard([_,key,key2]){
         if(!this.Rank.has(key))
             return 0;
-        let rmap=this.Rank.get(key);
-        return rmap.size();
+        let rmap=this.list.get(key);
+        return rmap.size;
         
 
     }
