@@ -140,7 +140,13 @@ class Executer {
             else if(parsedData[0]==="SUBSCRIBE"){
               this._channelStore.subscribe(connection,parsedData);
             }
-
+            else if(parsedData[0]==="PUBLISH"){
+              this._channelStore.publish(connection,parsedData);
+            }
+            else if(parsedData[0]==="UNSUBSCRIBE"){
+              this._channelStore.unsubscribe(connection,parsedData);
+            }
+            
             else if(parsedData[0]==="ZADD"){
               let status=mysetStore.zadd(parsedData);
               if(status)

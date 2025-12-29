@@ -21,6 +21,9 @@ class Channel  {
         })
         
     }
+    getLen(){
+        return this.subscriber.size;
+    }
 
 }
 

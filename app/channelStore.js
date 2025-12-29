@@ -50,10 +50,27 @@ class ChannelStore{
 
         
     }
+    publish(con,[command,channelName,message]){
+        let ch=this.getChannel(channelName);
+        let len=ch.getLen();
+        con.write(`:${len}\r\n`);
+        ch.publish(message);
+    }
     getConnectionNumber(con){
         if(!this.userchannels.has(con))
             return 0;
         return this.userchannels.get(con).size;
+    }
+    unsubscribe(con,[command,channelName]){
+        if(!this.userchannels.has(con))
+            return ["unsubscribe",channelName,0];
+        let userCh=this.userchannels.get(con);
+        let ch=this.getChannel(channelName);
+        ch.unsubscribe(con);
+        userCh.delete(channelName);
+        let len=userCh.size;
+        return ["unsubscribe",channelName,len];
+        
     }
 }
 module.exports=ChannelStore;
