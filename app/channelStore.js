@@ -34,3 +34,4 @@ class ChannelStore{
         
     }
 }
+module.exports=ChannelStore;
