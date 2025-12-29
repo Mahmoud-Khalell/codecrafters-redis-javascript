@@ -144,9 +144,11 @@ class Executer {
               this._channelStore.publish(connection,parsedData);
             }
             else if(parsedData[0]==="UNSUBSCRIBE"){
-              this._channelStore.unsubscribe(connection,parsedData);
+              let result=this._channelStore.unsubscribe(connection,parsedData);
+              result=MyConverter._convertArray(result);
+              connection.write(result);
             }
-            
+
             else if(parsedData[0]==="ZADD"){
               let status=mysetStore.zadd(parsedData);
               if(status)
