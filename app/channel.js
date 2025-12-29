@@ -11,8 +11,9 @@ class Channel  {
     }
     unsubscribe(con)
     {
-        if(this.subscriber.includes(con))
-        this.subscriber.delete(con);
+        let index=this.subscriber.indexOf(con);
+        if(index!=-1)
+            this.subscriber.splice(index,1);
     }
     
     publish(message){
