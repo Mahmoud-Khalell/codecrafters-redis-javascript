@@ -130,7 +130,7 @@ class Executer {
               let len=this._channelStore.getConnectionNumber(connection);
               if(len>0)
               {
-                let ans=["PONG",""];
+                let ans=["pong",""];
                 ans=MyConverter._convertArray(ans);
                 connection.write(ans);
               }
