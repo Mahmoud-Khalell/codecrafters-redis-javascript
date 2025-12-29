@@ -128,7 +128,7 @@ class Executer {
               connection.write("+PONG\r\n");
             }
             else if(parsedData[0]==="SUBSCRIBE"){
-              this._channelStore.subscribe(con,parsedData);
+              this._channelStore.subscribe(connection,parsedData);
             }
 
             else if(parsedData[0]==="ZADD"){

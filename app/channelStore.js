@@ -30,7 +30,7 @@ class ChannelStore{
         let fm=['subscribe',channelName,cnt];
         fm=_converter._convertArray(fm);
         console.log(fm);
-        //con.write(fm);
+        con.write(fm);
 
         
     }
