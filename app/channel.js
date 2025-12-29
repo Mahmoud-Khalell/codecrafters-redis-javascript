@@ -1,0 +1,26 @@
+const Converter=require('./converter');
+const _converter=new Converter();
+class Channel  {
+    constructor(name){
+        
+        this.name=name;
+        this.subscriber=new Map();
+    }
+    subscribe(con){
+        this.subscriber.set(con,1);
+    }
+    unsubscribe(con){
+        this.subscriber.delete(con);
+    }
+    
+    publish(message){
+        this.subscriber.forEach((con)=>{
+            let fm=['message',this.name,message];
+            fm=_converter._convertArray(fm);
+            con.write(message);
+        })
+        
+    }
+
+}
+

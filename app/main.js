@@ -2,6 +2,8 @@
 const net = require("net");
 const Executer=require("./Executer.js");
 const parser=require("./parser.js");
+const ChannelStore=require('./channelStore.js');
+const _globChannel=new ChannelStore();
 let executerMap=new Map();
 
 const server = net.createServer((connection) => {
@@ -16,7 +18,7 @@ const server = net.createServer((connection) => {
 
           //Ping Pong Implementation
         if(executerMap.has(connection)===false)
-          executerMap.set(connection,new Executer(connection));
+          executerMap.set(connection,new Executer(connection,_globChannel));
         let executer=executerMap.get(connection);
         executer.add(parsedData);
         

@@ -13,8 +13,10 @@ let stringStore=new StringStore();
 let MyListStore=new ListStore();
 let MyConverter=new Converter();
 let streamStore=new StreamStore();
+let allowedSubscribeMode=['SUBSCRIBE','UNSUBSCRIBE','PSUBSCRIBE','PUNSUBSCRIBE','PING','QUIT']
 
-function ProcessQuery(key,connection,timeout){
+function ProcessQuery(key,connection,timeout)
+{
   timeout=parseFloat(timeout)*1000;
   if(timeout===0)timeout=50000000;
 
@@ -59,15 +61,23 @@ function ProcessQuery(key,connection,timeout){
 }
 
 class Executer {
-    constructor(connection){
+    constructor(connection,glob){
       
         this.queue=[];
         this.status=true;
+        this.subMode=false;
         this.connection=connection;
+        this._channelStore=glob;
     }
     add(parsedData)
     {
       let con=this.connection;
+        let command=parsedData[0];
+        if(this.subMode===true &&!allowedSubscribeMode.has(command)){
+          let msg=`-ERR Can't execute '${command}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context\r\n`;
+          con.write(msg);
+          return;
+        }
 
         if(parsedData[0]==="EXEC"){
             if(this.status===true){
@@ -116,7 +126,10 @@ class Executer {
             {
               connection.write("+PONG\r\n");
             }
-
+            else if(parsedData==="SUBSCRIBE"){
+              this._channelStore.subscribe(con,parsedData);
+            }
+            
             else if(parsedData[0]==="ZADD"){
               let status=mysetStore.zadd(parsedData);
               if(status)
