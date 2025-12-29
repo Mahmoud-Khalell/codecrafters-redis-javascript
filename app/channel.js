@@ -19,7 +19,7 @@ class Channel  {
         this.subscriber.forEach((con)=>{
             let fm=['message',this.name,message];
             fm=_converter._convertArray(fm);
-            con.write(message);
+            con.write(fm);
         })
         
     }
@@ -30,4 +30,3 @@ class Channel  {
 }
 
 module.exports=Channel;
-let a=[1];
