@@ -29,7 +29,8 @@ class ChannelStore{
         let cnt=this.userchannels.size;
         let fm=['subscribe',channelName,cnt];
         fm=_converter._convertArray(fm);
-        con.write(fm);
+        console.log(fm);
+        //con.write(fm);
 
         
     }

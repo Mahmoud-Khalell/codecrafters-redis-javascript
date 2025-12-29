@@ -75,6 +75,7 @@ class Executer {
         let command=parsedData[0];
         if(this.subMode===true &&!allowedSubscribeMode.has(command)){
           let msg=`-ERR Can't execute '${command}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context\r\n`;
+          console.log(msg);
           con.write(msg);
           return;
         }
@@ -129,7 +130,7 @@ class Executer {
             else if(parsedData==="SUBSCRIBE"){
               this._channelStore.subscribe(con,parsedData);
             }
-            
+
             else if(parsedData[0]==="ZADD"){
               let status=mysetStore.zadd(parsedData);
               if(status)
