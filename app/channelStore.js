@@ -25,12 +25,24 @@ class ChannelStore{
     {
         let ch=this.getChannel(channelName);
         ch.subscribe(con);
-        this.userchannels.set(channelName,1);
-        let cnt=this.userchannels.size;
+        
+        let cnt;
+        if(this.userchannels.has(channelName)){
+            cnt=this.userchannels.get(channelName);
+
+        }
+        else
+        {
+            let len=this.userchannels.size;
+            len++;
+            this.userchannels.set(channelName,len);
+            cnt=len;
+        }
+
         let fm=['subscribe',channelName,cnt];
         fm=_converter._convertArray(fm);
         console.log(fm);
-        con.write(fm);
+       // con.write(fm);
 
         
     }
