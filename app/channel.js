@@ -4,12 +4,14 @@ class Channel  {
     constructor(name){
         
         this.name=name;
-        this.subscriber=new Map();
+        this.subscriber=[];
     }
     subscribe(con){
-        this.subscriber.set(con,1);
+        this.subscriber.push(con);
     }
-    unsubscribe(con){
+    unsubscribe(con)
+    {
+        if(!this.subscriber.includes(con))
         this.subscriber.delete(con);
     }
     
