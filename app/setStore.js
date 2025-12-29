@@ -73,6 +73,18 @@ class SetStore{
         }
         return ans
     }
+    print(key){
+        let curList=this.list.get(key);
+        let temp=curList.head;
+        while(true)
+        {
+            console.log(temp.key);
+            if(!temp.next[0])
+                break;
+            temp=temp.next[0];
+        }
+
+    }
     zscore([_,key,key2]){
         if(!this.Rank.has(key))
             return null;
@@ -110,8 +122,8 @@ class SetStore{
 }
 module.exports=SetStore;
 a= new SetStore();
-a.zadd([a,'ahmed',1,'ali']);
-a.zadd([a,'ahmed',2,'ali']);
-console.log(a.zcard([a,'ahmed']));
-a.zrem([a,'ahmed','ali']);
-console.log(a.zcard([a,'ahmed']));
+a.zadd([a,'ahmed',82,'a']);
+a.zadd([a,'ahmed',7,'g']);
+a.zadd([a,'ahmed',66,'p']);
+a.zadd([a,'ahmed',82,'b']);
+a.print('ahmed');

@@ -2,7 +2,7 @@ class Node{
     constructor(key,lvl){
         this.key=key;
         this.span=Array(lvl).fill(0);
-        this.next=Array(lvl);
+        this.next=Array(lvl).fill(null);
         
     }
 }
@@ -42,7 +42,7 @@ class skipList{
             if(i!=this.maxLvl-1)
                 rank[i]+=rank[i+1];
 
-            while(x.next[i] &&x.next[i].key<key)
+            while(x.next[i] && cmp(x.next[i].key,key)===-1)
             {
                 rank[i]+=x.span[i];
                 x=x.next[i];
@@ -74,6 +74,7 @@ class skipList{
         this.size++;
 
     }
+
     getByOrder(order){
         if(this.size<order)
             return undefined;
@@ -89,11 +90,12 @@ class skipList{
         }
         return cur;
     }
+
     orderOfKey(key){
         let x=this.head;
         let sum=0;
         for(let i =this.lvl-1;i>=0;i--){
-            while(x.next[i] && x.next[i].key<key){
+            while(x.next[i] && cmp(x.next[i].key,key)===-1){
                 sum+=x.span[i];
                 x=x.next[i];
             }
@@ -105,12 +107,12 @@ class skipList{
         let x=this.head;
         for(let i=this.lvl-1;i>=0;i--)
         {
-            while(x.next[i] && x.next[i].key<key){
+            while(x.next[i] && cmp(x.next[i].key,key)===-1){
                 x=x.next[i];
             }
             prev[i]=x;
         }
-        if(!x.next[0]||x.next[0].key[0]!=key[0] || x.next[0].key[1]!=key[1] )
+        if(!x.next[0]|| cmp(x.next[i].key,key)!=0 )
             return false;
 
         x=x.next[0];
