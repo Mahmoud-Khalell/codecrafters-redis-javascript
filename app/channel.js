@@ -24,9 +24,10 @@ class Channel  {
         
     }
     getLen(){
-        return this.subscriber.size;
+        return this.subscriber.length;
     }
 
 }
 
 module.exports=Channel;
+let a=[1];
