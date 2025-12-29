@@ -127,7 +127,7 @@ class Executer {
             {
               connection.write("+PONG\r\n");
             }
-            else if(parsedData==="SUBSCRIBE"){
+            else if(parsedData[0]==="SUBSCRIBE"){
               this._channelStore.subscribe(con,parsedData);
             }
 
