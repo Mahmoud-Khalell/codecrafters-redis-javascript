@@ -75,7 +75,7 @@ class Executer {
 
         let command=parsedData[0];
         let len=this._channelStore.getConnectionNumber(con);
-        if(len>0 &&!allowedSubscribeMode.has(command)){
+        if(len>0 &&!allowedSubscribeMode.includes(command)){
           let msg=`-ERR Can't execute '${command}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context\r\n`;
           console.log(msg);
           con.write(msg);
