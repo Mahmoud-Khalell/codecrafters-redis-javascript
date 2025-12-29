@@ -72,8 +72,10 @@ class Executer {
     add(parsedData)
     {
       let con=this.connection;
+
         let command=parsedData[0];
-        if(this.subMode===true &&!allowedSubscribeMode.has(command)){
+        let len=this._channelStore.getConnectionNumber(con);
+        if(len>0 &&!allowedSubscribeMode.has(command)){
           let msg=`-ERR Can't execute '${command}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context\r\n`;
           console.log(msg);
           con.write(msg);
@@ -125,6 +127,14 @@ class Executer {
             }
                 if(parsedData[0]==="PING")
             {
+              let len=this._channelStore.getConnectionNumber(connection);
+              if(len>0)
+              {
+                let ans=["PONG",""];
+                ans=MyConverter._convertArray(ans);
+                connection.write(ans);
+              }
+              else
               connection.write("+PONG\r\n");
             }
             else if(parsedData[0]==="SUBSCRIBE"){

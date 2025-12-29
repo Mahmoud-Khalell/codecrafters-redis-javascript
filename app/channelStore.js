@@ -27,15 +27,19 @@ class ChannelStore{
         ch.subscribe(con);
         
         let cnt;
-        if(this.userchannels.has(channelName)){
-            cnt=this.userchannels.get(channelName);
+        if(!this.userchannels.has(con))
+            this.userchannels.set(con,new Map());
+        let curUserChannel=this.userchannels.get(con);
+
+        if(curUserChannel.has(channelName)){
+            cnt=curUserChannel.get(channelName);
 
         }
         else
         {
-            let len=this.userchannels.size;
+            let len=curUserChannel.size;
             len++;
-            this.userchannels.set(channelName,len);
+            curUserChannel.set(channelName,len);
             cnt=len;
         }
 
@@ -45,6 +49,11 @@ class ChannelStore{
         con.write(fm);
 
         
+    }
+    getConnectionNumber(con){
+        if(!this.userchannels.has(con))
+            return 0;
+        return this.userchannels.get(con).size;
     }
 }
 module.exports=ChannelStore;
